@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Behavior marks · portable example</title><link rel="stylesheet" href="behavior-marks.css"><style>body{margin:24px auto;padding:0 16px;max-width:1000px;font-family:system-ui;color:#28304a}article{border:1px solid #e4e6ef;border-radius:12px;padding:16px;margin:16px 0;min-width:0}h1{font-size:25px}h2{font-size:18px}#selection{padding:12px;background:#f3f1ff;overflow-wrap:anywhere}</style></head>
+<body><h1 data-awb="Portable behavior marks example; fixture aggregates, not live data">Behavior marks · fixture example</h1><p data-awb="Example uses inline aggregate fixtures only; no network data">Inline aggregate fixtures only. Select a mark using a pointer, Enter or Space. The same selection function is exposed to the assistant.</p><div id="views"></div><p id="selection" role="status" aria-live="polite" data-awb="No example mark selected">No mark selected.</p>
+<script src="behavior-marks.js"></script>
+<script src="/_awb/sdk.js"></script>
+<script>
+'use strict';
+const curve=[{day:1,eligible:10,returned:5,rate:.5},{day:2,eligible:8,returned:2,rate:.25},{day:3,eligible:0,returned:null,rate:null,pending:true}];
+const retention={entrants:10,match:12,base:20,curve,rows:[{date:'Dec 15',size:10,cells:curve}]};
+const journey={entrants:12,match:14,base:20,eligible:10,paths:[{first:'answers',second:'tests',count:6},{first:'answers',second:'inactive',count:4}],stages:[[{state:'answers',count:10}],[{state:'tests',count:6},{state:'inactive',count:4}]]};
+const specs=['retention','cohorts','journey','paths'].map(kind=>({kind,id:'example-'+kind,title:kind,report:['retention','cohorts'].includes(kind)?retention:journey,scope:'Example app · Dec 15–Dec 21 IST',entry:'Practice',returnLabel:'Any activity',segment:'All learners',preview:false,wide:false}));
+function renderViews(){
+ // A consumer rerender invalidates its ordinary selection; bind itself retains no selection.
+ selected='No mark selected.';document.getElementById('selection').textContent=selected;document.getElementById('selection').dataset.awb=selected;
+ document.getElementById('views').innerHTML=specs.map(s=>'<article><h2 data-awb="'+s.kind+' aggregate fixture">'+s.kind+'</h2>'+BehaviorMarks.render(s)+'</article>').join('');
+}
+let selected='No mark selected.';renderViews();
+function selectMark(spec,i,j){selected=BehaviorMarks.describe(spec,i,j);const node=document.getElementById('selection');node.textContent=selected;node.dataset.awb=selected;return selected;}
+BehaviorMarks.bind(document.getElementById('views'),id=>specs.find(s=>s.id===id),selectMark);
+if(window.awb){
+ window.awb.context(()=> 'Portable behavior marks fixture example. Four views: retention, cohorts, journey and paths. '+selected);
+ window.awb.detail('aggregates',()=>JSON.stringify(specs));
+ window.awb.command('selectMark',{description:'Select an aggregate mark, as with a pointer.',params:{view:{type:'string',required:true,enum:['retention','cohorts','journey','paths']},row:{type:'number',required:true},day:{type:'number',required:true}}},p=>{const s=specs.find(s=>s.kind===p.view);return selectMark(s,p.row,p.day);});
+}
+</script></body></html>
