@@ -13,6 +13,11 @@ Skills for building AgentWorkBench (AWB) Mini Web Apps that work with the chat.
   step) draws 20+ panel types, links filters and cross-filtering, has dark mode, and wires the SDK.
   `scripts/check_dashboard.py` validates the spec against the data. Examples for LLM usage,
   service SLOs and product funnels: `skills/dashboard/reference/examples/`.
+- **dashboard-series**: optional extension to `dashboard` for two or three same-unit measures,
+  organic/paid attribution with unknown coverage, signed source gaps (B − A), and retention or
+  journey marks from one filtered aggregate model. Includes a runnable synthetic demo
+  (`scripts/new_demo.py`) and Node tests (`tests/*.test.js`). Pairs with the `/dashboard-builder`
+  command (`commands/dashboard-builder.md`).
 
 ## Versioning
 
