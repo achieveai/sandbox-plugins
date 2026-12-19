@@ -85,6 +85,10 @@ cd mini-web-apps/<id> && python3 ${CLAUDE_SKILL_DIR}/scripts/check_dashboard.py 
 
 ## 7. Check it renders
 
+For a live API or a private copy, also follow [When an app fails](../mini-app-sdk/SKILL.md#when-an-app-fails)
+in `mini-app-sdk`. Check the packaged files from another directory and verify each source again
+after reopening the approved copy.
+
 1. `REQUEST_METHOD=GET PATH_INFO=/dashboard.json ./app.py | head -3` (or TestMiniAppRequest) answers
    `Status: 200 OK`; so do `/` and each `data/...` or `api/...` URL. In Git Bash on Windows prefix
    `MSYS_NO_PATHCONV=1`, or MSYS rewrites `PATH_INFO` into a Windows path and every URL answers 404.

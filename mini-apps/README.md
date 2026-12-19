@@ -7,6 +7,8 @@ Skills for building AgentWorkBench (AWB) Mini Web Apps that work with the chat.
 - **mini-app-sdk**: wires the AWB Mini App SDK (`/_awb/sdk.js`, SDK version 1) into an app.
   The user can point at any part of the app and ask about it. The agent reads what the app
   shows (`ReadMiniAppContext`) and drives it through declared commands (`RunMiniAppCommand`).
+  For hosted errors, see [When an app fails](skills/mini-app-sdk/SKILL.md#when-an-app-fails)
+  for outbound access, owner review, package storage and asset checks.
   Example: `skills/mini-app-sdk/reference/deck-app.py`.
 - **dashboard**: builds a dashboard or infographic Mini App from one `dashboard.json` spec.
   The vendored AWB Dash runtime (`assets/app/static/awb-dash.js` 0.2.0, ECharts 6.1.0, no build

@@ -1,6 +1,6 @@
 ---
 name: mini-app-sdk
-description: "Use when you build or edit an AgentWorkBench Mini Web App (mini-web-apps/<id>/) that the user will look at while chatting: dashboards, charts, slide decks, editors, lists, forms. The user can point at parts of it and ask about them, ask what it shows, or ask you to change it. Wires the AWB Mini App SDK (/_awb/sdk.js): data-awb labels and awb.describe so a pointed-at element says what it is, awb.context and awb.detail so ReadMiniAppContext sees what is on screen, and awb.command so RunMiniAppCommand can act the way a user would. Not for apps with no page the user looks at."
+description: "Use when building, editing or debugging an AgentWorkBench Mini Web App in chat, including dashboards, charts, slide decks, editors, lists and forms. Diagnose live data failures, outbound API permissions, approval and package errors, and pages that work only in preview. Wire the AWB Mini App SDK (/_awb/sdk.js) with data-awb labels and awb.describe for pointing, awb.context and awb.detail for ReadMiniAppContext, and awb.command for RunMiniAppCommand. For apps with a visible page."
 metadata:
   sdk-version: "1"
 ---
@@ -23,6 +23,112 @@ screen and drive the app by name. Three jobs: **describe**, **summarize**, **com
 - CSP: `script-src 'self' 'unsafe-inline'`, `connect-src 'self'`, `img-src 'self' data:`.
   No CDN scripts, styles or fonts. Draw charts yourself (SVG or canvas) or serve the library
   file from the app.
+
+## When an app fails
+
+Reproduce in the user's hosted app. Record the time, route, method, status and safe error code.
+Compare with the same request in preview. Check the transcript for tool results and match them
+to the app and gateway logs if available. A successful shell query proves only that shell's access.
+
+| Symptom | What to check first |
+| --- | --- |
+| Page opens but data is empty or returns 502 | Follow one data request through the handler to the upstream status. An app can turn several upstream 403s into one 502. Check for partial results per source. |
+| Hosted call returns 403 | Check the exact outbound host, port and method against the manifest and active approval. A policy denial can have no error code. For `key_not_found`, `key_ambiguous` or `key_not_permitted`, report the safe message and affected host. Never ask for a raw key. |
+| Local POST returns 405 | `TestMiniAppRequest` sends a request **to** the app. Test the actual GET route that triggers the outbound query. Keep the app's incoming methods unchanged. |
+| Approval fails | Separate the owner check, manifest validation, package upload and grant activation. Check the actual tool result after the click. |
+| Home page or assets return 404 only after approval | Check which version opened, which files shipped and where the entry looks for them. Use the file checks below. |
+
+### Outbound requests and owner review
+
+1. Inspect `mini-web-app.json`. Network access requires `egressKeys` for each exact host and
+   port, with a clear `readPurpose`. Use the project's gateway and saved access. GET and HEAD
+   need no write approval. Never disguise a change as a GET.
+2. A service may require **outbound POST even for a SELECT**. Use the viewer's own key.
+   Declare only the required methods on that host. Explain the real effect and why the method
+   is needed. Approval covers that method on the host. A SELECT-only restriction must also be
+   enforced by the code or upstream service. Example manifest fragment for a query API
+
+   ```json
+   {
+     "egressKeys": [{
+       "host": "reports.example.com", "port": 443,
+       "readPurpose": "Read daily sales totals",
+       "writes": [{
+         "method": "POST", "effect": "Submit a read-only totals query",
+         "purpose": "The reporting service accepts queries only by POST"
+       }]
+     }],
+     "shareFiles": ["app.py", "index.html", "static/chart.js"]
+   }
+   ```
+
+3. Verify the package first. Call `RequestMiniAppWriteAccess` with `app_id` on a fresh turn
+   started by the owner in an unshared chat. An automatic continuation can fail the owner
+   check before declarations are examined. Opening a tab cannot establish that turn.
+   A read-only result can mean no outbound writes were declared. Check the manifest.
+4. Wait for the owner's decision. Respect refusal. Never approve on their behalf.
+   For `activation_failed`, check the matching gateway request. If the package PUT to
+   `apps/self/packages` returned 503, have the operator verify package storage is enabled
+   (`APP_BASE_PATH`), mounted at the expected path and writable by the gateway. Keep credentials
+   and headers out of diagnostics. Get separate authorization for infrastructure changes.
+   After repair, check whether the grant persisted before requesting another owner review.
+5. Confirm successful activation for the expected version, then reopen the app.
+   The approved copy is pinned to that package.
+   Changes to code, assets or access require fresh review. Edit the workspace source only.
+   Use `RevokeMiniAppWriteAccess` when the owner requests withdrawal.
+
+### Check the approved files
+
+- Compare `shareFiles` with every runtime dependency. Include the executable entry, imported
+  modules, templates, JSON specs, stylesheets, scripts and required vendor files. Exclude
+  keys, backups, caches and private data. Keep writable state in `STATE_DIR`.
+- A preview can start in the app directory while the approved copy starts elsewhere.
+  A file descriptor such as `/proc/.../fd/7` can also make the apparent script directory wrong.
+  Resolve the real entry before taking its parent. For Python with an entry named `app.py`
+
+  ```python
+  from pathlib import Path
+
+  entry = Path(__file__).resolve(strict=True)
+  if entry.name != "app.py" or not entry.is_file():
+      raise RuntimeError("Cannot locate packaged app.py")
+  app_dir = entry.parent
+  ```
+
+  If the descriptor cannot be resolved, use only an independently verified app directory
+  supplied by the host or fail closed. Keep asset paths confined to the package.
+- Restore the executable bit after editing. Test the packaged files alone from the app
+  directory and an empty directory. For a safe GET on Linux run this Python check from the
+  staged app directory. Adapt the route, type and expected content to the app.
+
+  ```python
+  import os, subprocess, tempfile
+
+  def check(command, cwd, fds=()):
+      env = dict(os.environ, REQUEST_METHOD="GET", PATH_INFO="/", QUERY_STRING="")
+      response = subprocess.run([command], cwd=cwd, pass_fds=fds, env=env,
+                                capture_output=True, timeout=15, check=True)
+      headers, _, body = response.stdout.replace(b"\r\n", b"\n").partition(b"\n\n")
+      assert b"status: 200" in headers.lower().splitlines()[0]
+      assert b"content-type: text/html" in headers.lower()
+      assert b"<html" in body.lower()
+
+  check("./app.py", ".")
+  with open("app.py", "rb") as script, tempfile.TemporaryDirectory() as empty:
+      fd = script.fileno()
+      check(f"/proc/self/fd/{fd}", empty, (fd,))
+  ```
+
+  Repeat for a nested page, JSON spec, CSS and JS used by the page. Check the actual
+  contents so an HTML error page with HTTP 200 cannot pass as a script.
+
+### Verify recovery
+
+Reopen the approved copy in chat and reload it. Check the rendered page, assets and actual
+data request. Switch a meaningful filter such as reporting period and verify each expected
+source shows fresh data. Check a secondary view too. Report any missing source or untested
+step. Never substitute sample data. If a goal pauses with `judge_failed`, check the evaluation
+logs for a truncated verdict separately. Repeating an approval or a write cannot fix that.
 
 ## 1. Load the SDK
 
