@@ -142,7 +142,7 @@ Do not repeat a refused call unchanged.
 | `change_too_large` | Send it in smaller parts, for example a few starter files at a time |
 | `answer_too_large` | Too long to read here. Ask the user to open it in the settings |
 | `denied` | The user said no, or did not answer. Nothing was saved. Do not send it again unless they ask |
-| `reading_off` | The owner turned off reading of that project for the Super Agent. Work from a chat in that project |
+| `reading_off` | The owner hid that project from the Super Agent. `ListProjects` leaves it out too. Work from a chat in that project, or ask the user to show it again in Project settings |
 | `outcome_unknown` | It may have been saved. Read it again before you retry |
 | `project_tools_unavailable` | Not available on this server. Point to the screen |
 | `not_tenant_admin` | Only tenant admins manage templates. Offer to change the user's own project instead |

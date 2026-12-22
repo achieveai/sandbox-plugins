@@ -25,7 +25,7 @@ One document shape for `CreateProject`, `UpdateProjectSetup` and `SaveTemplate`.
 | `image` | Sandbox image name, or `null` |
 | `workingDir` | Folder agents start in and may write to, or `null` |
 | `approvals` | `{on, reviewerPrompt}`. The prompt is at most 8,000 characters |
-| `superAgentRead` | Whether the Super Agent may read this project |
+| `superAgentRead` | Whether the Super Agent may find, read and control this project. `false` hides it |
 | `defaultMode`, `defaultModel` | What a new chat starts with |
 | `instructions` | Text for the agent in every chat (at most 32,000 characters). Not for a member's additions at level `addOnly` |
 | `outpost` | The machine it runs on. Only when a project is created, never moved later. A template can use only an organization outpost |
