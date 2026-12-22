@@ -20,3 +20,5 @@ folder: from then on it is theirs to change, and plugin updates do not touch it.
 never overwritten.
 
 A template can add it for everyone: name it in `apps`, with its marketplace and plugin also in the setup.
+
+A working example: `mini-web-apps/first-steps/` in the `mini-apps` plugin.

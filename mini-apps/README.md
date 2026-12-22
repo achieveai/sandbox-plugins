@@ -21,6 +21,12 @@ Skills for building AgentWorkBench (AWB) Mini Web Apps that work with the chat.
   (`scripts/new_demo.py`) and Node tests (`tests/*.test.js`). Pairs with the `/dashboard-builder`
   command (`commands/dashboard-builder.md`).
 
+## Sample app
+
+`mini-web-apps/first-steps/` is a small checklist for someone new to a team. It shows how a plugin ships a ready
+Mini App: with this plugin enabled, AWB lists it under **Apps › Templates from plugins**, and a project template can
+copy it into every project it makes. Change `steps.json` to make it yours.
+
 ## Versioning
 
 The skill names the SDK version it was written for (`metadata.sdk-version` in `SKILL.md`).
