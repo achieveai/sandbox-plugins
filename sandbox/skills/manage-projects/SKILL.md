@@ -42,6 +42,14 @@ If a tool in this table is not in your tool list, load it with your tool search 
 there, say so and point to the screen: **Project settings** for a project, **Tenant settings > Templates**
 for a template.
 
+## The chat becomes private
+
+Once one of these tools answers with project data, this chat is private for good: it and its forks can never be shared.
+A denied card does not undo that. A chat that is shared already is refused (`shared_chat`).
+
+- If the user said they want to share this chat, tell them first and offer to do the project work in a new one.
+- If sharing later fails with `project_tools_not_shareable`, this is why. They can start a new chat and share that.
+
 ## Rules for every change
 
 1. **Read first.** Change nothing you have not read in this turn. Send back the revision you read
