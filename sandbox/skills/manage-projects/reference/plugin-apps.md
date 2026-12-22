@@ -14,7 +14,7 @@ Put the app in the plugin, in the same layout it has in a project:
 - At most 64 files and 2 MiB. Regular files only, no links.
 - Put no key or token in the app. Declare the hosts it needs in the manifest's `egressKeys`.
 
-A user adds it from the project's **Apps** list, "Add from a plugin". The project must have the plugin
+A user adds it from the project's **Apps** list, under "Templates from plugins". The project must have the plugin
 enabled, and the chat's sandbox must have started. The app is copied into the project's `mini-web-apps/`
 folder: from then on it is theirs to change, and plugin updates do not touch it. An app with the same id is
 never overwritten.

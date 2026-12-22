@@ -1,5 +1,7 @@
 # Setup fields
 
+`null` clears a field. Inside `env` and `starterFiles`, `null` keeps the stored value.
+
 One document shape for `CreateProject`, `UpdateProjectSetup` and `SaveTemplate`. Unknown fields are refused.
 
 ```json
@@ -25,18 +27,18 @@ One document shape for `CreateProject`, `UpdateProjectSetup` and `SaveTemplate`.
 | `approvals` | `{on, reviewerPrompt}` |
 | `superAgentRead` | Whether the Super Agent may read this project |
 | `defaultMode`, `defaultModel` | What a new chat starts with |
+| `instructions` | Text for the agent in every chat (at most 32,000 characters). Not for a member's additions at level `addOnly` |
+| `outpost` | The machine it runs on. Only when a project is created, never moved later. A template can use only an organization outpost |
 
 ## Templates only
 
 | Field | Value |
 |---|---|
-| `instructions` | Text added to the agent's instructions in every chat (at most 32,000 characters) |
-| `starterFiles` | Up to 16 `{path, text}`, 256 KiB together. Written once, never over an existing file |
+| `starterFiles` | Up to 16 `{path, text}`, 256 KiB together. Written once, never over an existing file. They come back with a `size` and `text: null` |
 | `apps` | Mini Apps to copy in: `{marketplace, plugin, app}` |
 | `allowedModes`, `allowedModels` | Only these can be used. Leave out for no limit. Modes must be built in or published by an admin |
 | `membersMayPickDefaults` | Members may choose their own default inside the allowed lists |
 | `needs` | What a group must be granted: `{hosts, sharedKeys}`. Checked by `TemplateNeeds` |
-| `outpost` | An organization outpost. Used when a project is created, never moved later |
 
 Template env and a member's own env may each hold 128 names and 64 KiB.
 
