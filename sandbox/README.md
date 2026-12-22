@@ -10,3 +10,4 @@ This plugin keeps workspace operating procedures out of the chat-mode system pro
 - `sandbox-memory` - maintain durable workspace memory and task handoffs.
 - `sandbox-scripts` - use scripts for repeatable setup, discovery, scaffolding, and verification.
 - `sandbox-auth-flow` - understand sandbox egress auth, deferred auth, and token boundaries.
+- `manage-projects` - set up AgentWorkBench projects (workspaces) and give user groups ready ones through templates.
