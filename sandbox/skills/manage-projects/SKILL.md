@@ -53,8 +53,8 @@ for a template.
    - **An `addOnly` project:** start from `own`. Send the member's own items plus the new one, and never the
      template's items: sending them is refused. The same holds for names in `env`. A list missing from `own` only
      means the member has added nothing yet.
-   - **In `effective`, an empty or missing `marketplaces` list means every marketplace** (on an outpost: none), and a
-     missing `plugins` list means every plugin. Do not "add" one to it: a list of one takes all the others away.
+   - **In `effective`, or in a template's `setup`, an empty or missing `marketplaces` list means every marketplace**
+     (on an outpost: none), and a missing `plugins` list means every plugin. Do not "add" one to it: a list of one takes all the others away.
      Tell the user they have it already, or ask if they want only that one.
 4. **Environment values come back as `null`.** That means "hidden", not "empty". Send `null` to keep a value.
    A name you leave out of the map is removed.
