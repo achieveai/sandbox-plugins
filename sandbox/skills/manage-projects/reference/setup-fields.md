@@ -24,7 +24,7 @@ One document shape for `CreateProject`, `UpdateProjectSetup` and `SaveTemplate`.
 | `env` | Name to text. Plain settings only, never secrets. The user's own names can be added; names the template holds cannot be replaced |
 | `image` | Sandbox image name, or `null` |
 | `workingDir` | Folder agents start in and may write to, or `null` |
-| `approvals` | `{on, reviewerPrompt}` |
+| `approvals` | `{on, reviewerPrompt}`. The prompt is at most 8,000 characters |
 | `superAgentRead` | Whether the Super Agent may read this project |
 | `defaultMode`, `defaultModel` | What a new chat starts with |
 | `instructions` | Text for the agent in every chat (at most 32,000 characters). Not for a member's additions at level `addOnly` |
@@ -34,11 +34,11 @@ One document shape for `CreateProject`, `UpdateProjectSetup` and `SaveTemplate`.
 
 | Field | Value |
 |---|---|
-| `starterFiles` | Up to 16 `{path, text}`, 256 KiB together. Written once, never over an existing file. They come back with a `size` and `text: null` |
-| `apps` | Mini Apps to copy in: `{marketplace, plugin, app}` |
-| `allowedModes`, `allowedModels` | Only these can be used. Leave out for no limit. Modes must be built in or published by an admin |
+| `starterFiles` | Up to 16 `{path, text}`, 256 KiB together. Written once, never over an existing file. They come back with a `size` and `text: null`: send only `path` and `text`. A path is short and relative, has no part that starts with a dot, and is not under `mini-web-apps/` |
+| `apps` | Up to 16 Mini Apps to copy in: `{marketplace, plugin, app}`. Not with a `workingDir`, and not on an outpost |
+| `allowedModes`, `allowedModels` | Only these can be used, 1 to 50 each. Leave out for no limit. Modes must be built in or published by an admin, and not the Mini Web App Builder alone |
 | `membersMayPickDefaults` | Members may choose their own default inside the allowed lists |
-| `needs` | What a group must be granted: `{hosts, sharedKeys}`. Checked by `TemplateNeeds` |
+| `needs` | What a group must be granted: `{hosts, sharedKeys}`, at most 50 each. Checked by `TemplateNeeds` |
 
 Template env and a member's own env may each hold 128 names and 64 KiB.
 

@@ -5,8 +5,8 @@ description: >-
   AgentWorkBench project (also called a workspace), or a project template
   (workspace template) for a team or user group: "set up a project for me", "add
   this marketplace, plugin or environment variable to my workspace", "make a
-  template from this project", "give Sales a ready project", "why can't I change
-  this setting?". Says which tool to call and in what order: ListProjects,
+  template from this project", "give Sales a ready project", "onboard my team",
+  "why can't I change this setting?". Says which tool to call and in what order: ListProjects,
   GetProjectSetup, CreateProject, UpdateProjectSetup, ListProjectTemplates,
   GetTemplate, SaveTemplate, DeleteTemplate, AssignTemplate, TemplateNeeds.
 argument-hint: <what to set up or change>
@@ -48,7 +48,13 @@ for a template.
    (`expectedSetupRevision` or `expectedRevision`).
 2. **Send only the fields you change.** A field you leave out keeps its value. `null` clears a field.
    Inside `env` and `starterFiles`, `null` keeps a value instead (rules 4 and 5).
-3. **A list replaces the whole list.** To add one marketplace, send the old ones plus the new one.
+3. **A list replaces the whole list.** What you start from depends on the project:
+   - **An ordinary or `starter` project:** start from `effective`. Send the old items plus the new one.
+   - **An `addOnly` project:** start from `own`. Send the member's own items plus the new one, and never the
+     template's items: sending them is refused with `fixed_by_template`. The same holds for names in `env`.
+   - **An empty or missing `marketplaces` list already means every marketplace** (on an outpost: none). A missing
+     `plugins` list means every plugin. Do not "add" one to it: a list of one takes all the others away. Tell the
+     user they have it already, or ask if they want only that one.
 4. **Environment values come back as `null`.** That means "hidden", not "empty". Send `null` to keep a value.
    A name you leave out of the map is removed.
 5. **Starter files also come back with `text: null`.** Send `null` to keep a file as it is.
@@ -58,6 +64,9 @@ for a template.
    it is refused. Leave that field out, or write it new.
 8. **Never put a password, token or key in a setup.** Everyone who gets the template can read it. Use the
    user's connections or the organization's shared keys instead.
+9. **Never guess an id.** No tool here lists marketplaces, plugins, modes or models. Take the exact id from a setup
+   or template that already uses it, or ask the user for the name shown in **Project settings**. (The Super Agent's
+   chat can also use `ListModes` and `GetAgentSettings`.)
 
 Every field, with limits: [reference/setup-fields.md](reference/setup-fields.md).
 
@@ -72,13 +81,17 @@ Every field, with limits: [reference/setup-fields.md](reference/setup-fields.md)
 | `starter` | Change everything. The template was only the starting point |
 | none | An ordinary project: its owner changes everything |
 
-`fixedFields` lists what the template holds. `own` is what the member added.
+`fixedFields` lists the fields a member can add nothing to. `effective` is what the project runs with, and `own` is
+what the member added: an item in `effective` but not in `own` comes from the template.
 
 ## Give a group a ready project (admin)
 
-1. Agree on the setup. Copying a project that already works is the safest start.
+1. Agree on the setup. Copying a project that already works is an easy start, but **it copies the values of the
+   project's variables too**, and everyone in the group can then read them. Before you save, show the user the
+   variable names from `GetProjectSetup` and ask which hold a secret. Then send `env` in the same call with only the
+   safe names, each `null` to keep its value. A name you leave out is not copied. Send `"env": null` to copy none.
 2. `SaveTemplate`. Use a short name and a description that says who it is for.
-3. `TemplateNeeds` with the template and the group. It lists what the group may not use yet.
+3. `TemplateNeeds` with the template alone lists the groups and their ids. Call it again with the group. It lists what the group may not use yet.
 4. Tell the user what is missing. Ask which of it to grant.
 5. `AssignTemplate` with a level, `createAtSignIn`, and in `grants` exactly the items they agreed to.
    Leave `grants` out to grant nothing.
@@ -89,7 +102,7 @@ teams, `starter` for advanced users.
 Saving a template that is in use **changes the projects that follow it at once**. Projects made at level
 `starter` are never changed. Say how many follow it before you save: `ListProjectTemplates` tells you.
 
-`fromProjectId` copies the settings. It does not copy files, chats, personal keys or the project's `AGENTS.md`.
+`fromProjectId` copies the settings, variable values included. It does not copy files, chats, personal keys or the project's `AGENTS.md`.
 The answer lists what was left out. Tell the user.
 
 Deleting a template keeps the projects. They stop following it and their owners can edit them.
@@ -102,10 +115,15 @@ Do not repeat a refused call unchanged.
 |---|---|
 | `setup_revision_conflict`, `template_revision_conflict` | Someone else changed it. Read again, apply the change to the new version, tell the user |
 | `changed_since_asked` | The project or template changed while the user was reading the card. Nothing was saved. Read again, then ask again |
-| `template_locked`, `fixed_by_template` | The template holds this. Say so, and that a tenant admin can change it |
+| `template_locked` | The template decides everything here. Say so, and that a tenant admin can change it |
+| `fixed_by_template` | First check that you sent only the member's own items (rule 3). If you did, the template holds this: say so, and that a tenant admin can change it |
 | `template_not_found` | It is gone, or not offered to this user. Call `ListProjectTemplates` |
 | `template_already_used` | The user has a live project from it. Offer that one |
 | `invalid_setup` | The message names the field. Fix that field |
+| `unsupported_marketplaces`, `unsupported_plugins` | The name is wrong, or this user may not use it. Ask for the exact name. Do not try others |
+| `marketplace_catalog_loading` | Not a no. Wait a little, then send the same call once more |
+| `gateway_catalog_unavailable`, `provider_unavailable` | Something it needs cannot be used now. Try once more later, then tell the user |
+| `invalid_env` | Read the message. If it says the change was saved, do not send it again: tell the user which variable a running chat could not take |
 | `name_in_use` | Choose another name |
 | `group_not_found` | Call `TemplateNeeds` without a group to list them |
 | `project_required` | This chat is in no project. Call `ListProjects` and send a `projectId` |
@@ -124,6 +142,6 @@ Do not repeat a refused call unchanged.
 ## Done
 
 End with the project or template name, what changed, and who gets it. A running chat picks up most
-changes on its next message.
+changes on its next message. The image, the working folder, the default mode and the default model reach new chats only.
 
 A plugin can also ship ready Mini Apps: [reference/plugin-apps.md](reference/plugin-apps.md).
