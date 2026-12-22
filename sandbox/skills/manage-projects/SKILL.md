@@ -51,10 +51,11 @@ for a template.
 3. **A list replaces the whole list.** What you start from depends on the project:
    - **An ordinary or `starter` project:** start from `effective`. Send the old items plus the new one.
    - **An `addOnly` project:** start from `own`. Send the member's own items plus the new one, and never the
-     template's items: sending them is refused with `fixed_by_template`. The same holds for names in `env`.
-   - **An empty or missing `marketplaces` list already means every marketplace** (on an outpost: none). A missing
-     `plugins` list means every plugin. Do not "add" one to it: a list of one takes all the others away. Tell the
-     user they have it already, or ask if they want only that one.
+     template's items: sending them is refused. The same holds for names in `env`. A list missing from `own` only
+     means the member has added nothing yet.
+   - **In `effective`, an empty or missing `marketplaces` list means every marketplace** (on an outpost: none), and a
+     missing `plugins` list means every plugin. Do not "add" one to it: a list of one takes all the others away.
+     Tell the user they have it already, or ask if they want only that one.
 4. **Environment values come back as `null`.** That means "hidden", not "empty". Send `null` to keep a value.
    A name you leave out of the map is removed.
 5. **Starter files also come back with `text: null`.** Send `null` to keep a file as it is.
@@ -65,8 +66,9 @@ for a template.
 8. **Never put a password, token or key in a setup.** Everyone who gets the template can read it. Use the
    user's connections or the organization's shared keys instead.
 9. **Never guess an id.** No tool here lists marketplaces, plugins, modes or models. Take the exact id from a setup
-   or template that already uses it, or ask the user for the name shown in **Project settings**. (The Super Agent's
-   chat can also use `ListModes` and `GetAgentSettings`.)
+   or template that already uses it. If none does, ask the user for the exact id. The name on the screen is not always
+   the id: if they only know the name, ask them to set it in **Project settings**. (The Super Agent's chat can also
+   use `ListModes` and `GetAgentSettings`.)
 
 Every field, with limits: [reference/setup-fields.md](reference/setup-fields.md).
 
@@ -81,8 +83,9 @@ Every field, with limits: [reference/setup-fields.md](reference/setup-fields.md)
 | `starter` | Change everything. The template was only the starting point |
 | none | An ordinary project: its owner changes everything |
 
-`fixedFields` lists the fields a member can add nothing to. `effective` is what the project runs with, and `own` is
-what the member added: an item in `effective` but not in `own` comes from the template.
+`fixedFields` lists the fields a member can add nothing to. `effective` is what the project runs with. On an
+`addOnly` project, `own` is what the member added: a list item or variable in `effective` but not in `own` comes from
+the template. For single settings, go by `fixedFields`.
 
 ## Give a group a ready project (admin)
 
@@ -135,7 +138,7 @@ Do not repeat a refused call unchanged.
 | `outcome_unknown` | It may have been saved. Read it again before you retry |
 | `project_tools_unavailable` | Not available on this server. Point to the screen |
 | `not_tenant_admin` | Only tenant admins manage templates. Offer to change the user's own project instead |
-| `not_permitted` | Their group does not allow it. Name what is missing |
+| `not_permitted` | If you sent a model, check its id first. Otherwise their group does not allow it: name what is missing |
 | `owner_turn_only` | The owner must ask in their own message |
 | `shared_chat` | This chat is shared. Ask them to do it in a chat that is not |
 
