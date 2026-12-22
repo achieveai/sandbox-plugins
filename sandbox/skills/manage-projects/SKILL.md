@@ -35,7 +35,7 @@ These are AgentWorkBench tools, not files. Never edit project settings by writin
 | Make a template from a project (admin) | `GetProjectSetup`, then `SaveTemplate` with `fromProjectId` |
 | Make or change a template (admin) | `GetTemplate` when it exists, then `SaveTemplate` |
 | Give a template to a group (admin) | `TemplateNeeds`, then `AssignTemplate` |
-| Stop offering a template to one group (admin) | `AssignTemplate` with `level` null |
+| Stop offering a template to one group (admin) | `TemplateNeeds` for the `groupId`, then `AssignTemplate` with `level` null and `createAtSignIn` false |
 | Remove a template for good (admin) | `ListProjectTemplates`, then `DeleteTemplate` |
 
 If a tool in this table is not in your tool list, load it with your tool search first. If it still is not
@@ -128,8 +128,8 @@ Do not repeat a refused call unchanged.
 | `changed_since_asked` | The project or template changed while the user was reading the card. Nothing was saved. Read again, then ask again |
 | `template_locked` | The template decides everything here. Say so, and that a tenant admin can change it |
 | `fixed_by_template` | First check that you sent only the member's own items (rule 3). If you did, the template holds this: say so, and that a tenant admin can change it |
-| `template_not_found` | It is gone, or not offered to this user. Call `ListProjectTemplates` |
-| `template_already_used` | The user has a live project from it. Offer that one |
+| `template_not_found` | It is gone, or not offered to this user. Call `ListProjectTemplates`: only a row with a `level` can start a project. An admin also sees the others; assign one to a group they are in first |
+| `template_already_used` | The user has a live project from it. Offer that one. If the message does not name it, it is hidden: say so |
 | `invalid_setup` | The message names the field. Fix that field |
 | `unsupported_marketplaces`, `unsupported_plugins` | The name is wrong, or this user may not use it. Ask for the exact name. Do not try others |
 | `marketplace_catalog_loading` | Not a no. Wait a little, then send the same call once more |
@@ -142,17 +142,19 @@ Do not repeat a refused call unchanged.
 | `change_too_large` | Send it in smaller parts, for example a few starter files at a time |
 | `answer_too_large` | Too long to read here. Ask the user to open it in the settings |
 | `denied` | The user said no, or did not answer. Nothing was saved. Do not send it again unless they ask |
-| `reading_off` | The owner hid that project from the Super Agent. `ListProjects` leaves it out too. Work from a chat in that project, or ask the user to show it again in Project settings |
+| `reading_off` | The owner hid that project. Every chat outside it is refused, and `ListProjects` leaves it out there too. Work from a chat in that project, or ask the user to show it again in Project settings |
 | `outcome_unknown` | It may have been saved. Read it again before you retry |
 | `project_tools_unavailable` | Not available on this server. Point to the screen |
 | `not_tenant_admin` | Only tenant admins manage templates. Offer to change the user's own project instead |
 | `not_permitted` | If you sent a model, check its id first. Otherwise their group does not allow it: name what is missing |
 | `owner_turn_only` | The owner must ask in their own message |
 | `shared_chat` | This chat is shared. Ask them to do it in a chat that is not |
+| Any other code | Read the message. It says what is wrong |
 
 ## Done
 
 End with the project or template name, what changed, and who gets it. A running chat picks up most
-changes on its next message. The image, the working folder, the default mode and the default model reach new chats only.
+changes on its next message. The image, the working folder,
+the tool defaults, the default mode and the default model reach new chats only.
 
 A plugin can also ship ready Mini Apps: [reference/plugin-apps.md](reference/plugin-apps.md).
