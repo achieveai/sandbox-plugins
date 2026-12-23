@@ -98,7 +98,7 @@
     {
       "name": "agent-browser",
       "source": "./agent-browser",
-      "description": "Use the person's own browser well from an AgentWorkBench chat (OpenBrowserTab, RunBrowserTool, CloseBrowser). browser-tabs covers reusing, opening and closing tabs, a tab the person gave with @ or named in words, and which browser a page opens in. browser-actions covers reading, clicking and typing with few calls, forms, the card that asks the person first, a no, and a press whose outcome nobody knows.",
+      "description": "Use the person's own browser well from an AgentWorkBench chat (OpenBrowserTab, RunBrowserTool, CloseBrowser). browser-tabs covers reusing, opening and closing tabs, a tab the person gave with @ or named in words, and which browser a page opens in. browser-actions covers reading, clicking and typing with few calls, forms, the card that asks the person first, a no, and a press whose outcome nobody knows. browser-testing covers finding out why a page fails: scripts, the requests it sends, an app on localhost.",
       "version": "0.1.0",
       "category": "development",
       "tags": ["agentworkbench", "browser", "tabs", "web-pages", "forms"],
