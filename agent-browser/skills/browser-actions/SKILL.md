@@ -1,6 +1,6 @@
 ---
 name: browser-actions
-description: "Use when you read, click, type, fill a form, choose from a list, press a key, wait or take a picture in a page of the person's own browser in AgentWorkBench, with RunBrowserTool on a handle that starts with u-. Covers how to finish with few calls, when a press makes AWB ask the person first and what their no means, what to do when a press may have happened or may not, and fields and dialogs that refuse. For opening, reusing and closing tabs, use browser-tabs."
+description: "Use when you read, click, type, fill a form, choose from a list, press a key, wait or take a picture in a page of the person's own browser in AgentWorkBench, with RunBrowserTool on a handle that starts with u-. Covers how to finish with few calls, when a press makes AWB ask the person first and what their no means, what to do when a press may have happened or may not, fields and dialogs that refuse, how to find out why a button or a save fails, and files to and from a site. For opening, reusing and closing tabs, use browser-tabs."
 metadata:
   agent-browser-version: "1"
 ---
@@ -114,6 +114,26 @@ After typing, read the page before you type again. A read or a picture that fail
 
 **When a press does not go through,** the answer says why. When a button is disabled, a field above it is often missing or
 wrong. In a page inside the page you cannot act: ask the person to do that step.
+
+## Find out why something fails
+
+1. **Before the first press, call `list_network_requests`** (toolkit `devtools`). Only what happens after that is recorded.
+   On another site than `localhost` it can bring up a card, so say before it, in one sentence, what you look for: "I want
+   to see why Save fails."
+2. Press once with `browser_click`. The answer names the requests that failed, and errors in the page's own code.
+3. Read the failed one with `get_network_request`. Name the proof: the status, the error text, or the file and line.
+4. **Look for a second cause.** The first one can hide the next. When nothing was sent, reload the page and press once
+   more. When something was sent, do not press again: it may save twice. Say that you did not try it again.
+
+A yes to testing is no yes to send, buy or delete. After it those presses may no longer ask, so do them only when the
+person asked for that very thing.
+
+## Files
+
+- **From a site:** click the download once. The answer says where the file went. Open it before you speak about it.
+- **To a site:** `browser_file_upload {"paths": ["reports/march.pdf"], "reason": "..."}`, with names from the project's folder.
+  The person is asked first, so say before it, in one sentence, which file goes where. Then read the page: it must show
+  the file. Sending the form is a step of its own.
 
 ## Before you say "done"
 

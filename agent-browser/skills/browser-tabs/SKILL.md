@@ -40,8 +40,8 @@ Going to another page in the tab you have:
 - **A chat has at most three tabs.** The person can set fewer. With no room left, your oldest tab is taken over.
 - **An idle tab closes itself,** after 10 minutes unless the person chose another time. Keep the address of a
   page you will need later, not just its handle.
-- **Close each tab when its part of the work is done,** not at the very end. When the person should look at the
-  result, leave it open, tell them, and give the address too.
+- **Close each tab when its part of the work is done,** but not while you wait for an answer about that page. When the
+  person should look at the result, leave it open, tell them, and give the address too.
 
 ## A tab that belongs to the person
 
@@ -59,13 +59,10 @@ you have it back, read the page and see what they did already, so that nothing i
 
 ## Which browser
 
-Leave out `browser`. AWB picks, and the result says which one (`on`) and why.
+Leave out `browser`: AWB picks, and the result says which one (`on`) and why. Pass it only when they wrote its full name,
+such as "Chrome on Laptop". A page on `localhost` works only in the browser on that same computer.
 
-- Pass `browser` only when they wrote its full name, such as "Chrome on Laptop".
-- Name the browser to the person when they have more than one: "I opened it in Chrome on Laptop."
-- They can move your page to another browser. The next answer gives the new handle. What you typed there did not
-  move along.
-- A page on `localhost` works only in the browser on that same computer. Do not try the others.
+They can move your page to another browser. What you typed there did not move along.
 
 ## When the answer is no
 
