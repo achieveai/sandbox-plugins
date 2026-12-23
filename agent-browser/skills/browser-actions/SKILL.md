@@ -17,7 +17,7 @@ own rules.
 A form, from start to end, in five calls:
 
 1. `OpenBrowserTab {"url": "https://shop.example/returns/new"}`
-2. `browser_snapshot`: the page as text, with a ref such as `e14` for each element
+2. `browser_snapshot`: the page as text, with a ref such as `e14` for each element, and the choices of each list
 3. `browser_fill_form`: all fields in one call
 4. `browser_click` on the button
 5. `browser_snapshot`: did it work?
@@ -68,7 +68,9 @@ You need not list the actions first. These are the others and their `toolArgumen
 
 - One `browser_fill_form` takes up to 50 fields. It sends nothing.
 - Dates go in as `2026-12-31`, times as `16:30`, both with type `textbox`.
-- `combobox` works for a real list. If it cannot be set, click it, read, and click the option.
+- **A list shows its choices in the snapshot, under it.** Set it with type `combobox` and one of those texts, word
+  for word. Never guess one. Only when the answer says that it is no list that can be set: click it, read, and click
+  the option.
 - **Leave out passwords, card numbers and codes.** One such field stops the whole call. Fill in the rest, ask the
   person to type that one in the tab, and read the page after.
 - A tick box such as "Subscribe" needs the person's yes. Leave it out too, and use `browser_click`.
@@ -97,6 +99,8 @@ Some presses need the person's yes. AWB shows them a card, and your call waits u
   text you typed. Menus, searching, filtering and links to pages usually do not.
 - **Help them decide.** Before the call, say in one sentence what you will press and why. Fill in
   everything first, and check the values: the card shows the fields.
+- **The card is the question.** Do not ask "Shall I send it now?" in the chat before it: the person would have to
+  say yes twice for one press.
 - **One yes is one press.** A site's own "Are you sure?" brings up a second card.
 - **A no is an answer.** Stop. Say what is not done, and ask what to change. AWB stops asking after two.
 - **Silence is not a yes.** Say that it waits for them, and go on with other work.
