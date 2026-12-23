@@ -1,14 +1,9 @@
 ---
 name: connect
 description: >-
-  ALWAYS use this FIRST — before calling ANY external service that does not have a
-  dedicated skill — to authenticate the sandbox. Trigger this before the first request
-  to a third-party API (Slack, Salesforce, OpenAI, Stripe, an internal service, etc.).
-  The sandbox blocks unauthenticated egress, so calls will fail until this runs. Provide
-  the service's probe URL (an endpoint that returns 2xx when authenticated). For GitHub
-  use sandbox-auth:github, for Azure DevOps use sandbox-auth:azure-devops, and for
-  Microsoft Graph use sandbox-auth:microsoft-graph. Do NOT call the target API until this
-  reports SUCCESS.
+  Check sign-in options for a third-party API or registry without a dedicated
+  skill. Use before network calls and managed login probes. For GitHub, Azure
+  DevOps and Microsoft Graph use the corresponding sandbox-auth skill.
 argument-hint: <probe URL, e.g. "https://api.github.com/user">
 allowed-tools: Bash Read
 user-invocable: true
@@ -17,9 +12,12 @@ shell: bash
 
 # Connect — generic sandbox auth setup
 
-Set up authentication for an external service through the sandbox egress proxy. This is a
-**prerequisite** — the sandbox cannot reach a protected API until the proxy has acquired and
-cached a token on the user's behalf.
+Follow **sandbox-auth:egress-auth → Choose the route before any probe**.
+On supported Outposts check EgressDescribe for the actual operation first.
+If local is selected, use the CLI's existing sign-in and skip the rest of
+this skill. Continue below only for an allowed managed route.
+
+## Managed sign-in
 
 This skill is a **thin wrapper**. It only picks the probe URL and reports the result. All
 handshake mechanics — the wire contract, polling through `auth_pending`, the human-in-the-loop

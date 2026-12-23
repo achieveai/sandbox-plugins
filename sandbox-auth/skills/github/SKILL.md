@@ -1,13 +1,9 @@
 ---
 name: github
 description: >-
-  ALWAYS use this FIRST — before any GitHub operation — to authenticate the sandbox.
-  Trigger this before: cloning/fetching/pushing a github.com repo (git), running `gh`,
-  calling api.github.com / raw.githubusercontent.com via curl/wget/HTTP clients, or
-  installing from GitHub with npm/pip. The sandbox blocks unauthenticated egress, so
-  GitHub calls will fail until this runs. It triggers the egress proxy's auth handshake
-  (may need an out-of-band / device-code login, which it relays) and warms the cache.
-  Do NOT call GitHub or run git/gh until this reports SUCCESS.
+  Choose GitHub authentication before HTTPS clone, fetch, push, gh, GitHub API
+  calls or GitHub package downloads. Check local or AgentOS eligibility first.
+  For managed access, use the proxy login and cache warm-up procedure.
 argument-hint: "[optional: a repo URL to warm, e.g. https://github.com/OWNER/REPO.git]"
 allowed-tools: Bash Read
 user-invocable: true
@@ -16,9 +12,12 @@ shell: bash
 
 # GitHub — sandbox auth setup (and warm-then-run)
 
-Set up GitHub auth through the sandbox egress proxy before any GitHub call. This is a
-**prerequisite** — the proxy must acquire and cache a token on the user's behalf, which it then
-injects server-side (you never hold it).
+Follow **sandbox-auth:egress-auth → Choose the route before any probe**.
+On supported Outposts check EgressDescribe for the actual operation first.
+If local is selected, use the CLI's existing sign-in and skip the rest of
+this skill. Continue below only for an allowed managed route.
+
+## Managed sign-in
 
 This skill is a **thin wrapper**: it picks the right GitHub probe and reports the result. The
 handshake itself — wire contract, polling through `auth_pending`, the device-code login relay,
@@ -31,8 +30,9 @@ GitHub has two independently-authenticated surfaces — pick by what the user wi
 
 - **REST/API work** (`gh api`, HTTP clients) → probe `https://api.github.com/user`
   (or `https://api.github.com/` for an unauthenticated-but-reachable check).
-- **Git data transfer** (`git clone/fetch/push` of a specific repo) → warm that repo's
-  smart-HTTP endpoint: `https://github.com/OWNER/REPO.git/info/refs?service=git-upload-pack`.
+- **Git fetch or clone** → probe the repository's `/info/refs?service=git-upload-pack`.
+- **Git push** → probe the actual push repository's `/info/refs?service=git-receive-pack`
+  with the probe-only procedure. The wrapper's `--git-url` probes fetch access only.
 
 ## Process
 

@@ -1,13 +1,9 @@
 ---
 name: azure-devops
 description: >-
-  ALWAYS use this FIRST — before any Azure DevOps operation — to authenticate the
-  sandbox. Trigger this before any request to dev.azure.com or *.visualstudio.com:
-  listing/creating PRs, querying work items, reading repos/builds/pipelines, or any
-  ADO REST call. The sandbox blocks unauthenticated egress, so ADO calls will fail
-  until this runs. It triggers the egress proxy's auth handshake (may need a browser
-  Azure AD login / consent, which it relays). Do NOT make Azure DevOps API calls until
-  this reports SUCCESS.
+  Choose authentication for Azure DevOps at dev.azure.com or *.visualstudio.com.
+  Check the exact organization and action before Git, PRs, work items, builds
+  and REST calls. Run the proxy handshake only for managed access.
 argument-hint: <organization name, e.g. "myorg">
 allowed-tools: Bash Read
 user-invocable: true
@@ -16,8 +12,12 @@ shell: bash
 
 # Azure DevOps — sandbox auth setup
 
-Set up Azure DevOps auth through the sandbox egress proxy before any ADO API call. This is a
-**prerequisite** — the proxy must acquire and cache an OAuth token on the user's behalf.
+Follow **sandbox-auth:egress-auth → Choose the route before any probe**.
+On supported Outposts check EgressDescribe for the actual operation first.
+If local is selected, use the CLI's existing sign-in and skip the rest of
+this skill. Continue below only for an allowed managed route.
+
+## Managed sign-in
 
 This skill is a **thin wrapper**: it only picks the right ADO probe URL and reports the result.
 The handshake itself — wire contract, polling through `auth_pending`, the login relay, token

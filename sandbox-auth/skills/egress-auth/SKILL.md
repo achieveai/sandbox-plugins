@@ -1,18 +1,11 @@
 ---
 name: egress-auth
 description: >-
-  Core sandbox egress authentication skill — the shared engine that github /
-  azure-devops / microsoft-graph / connect reference and use. Authentication is a
-  REQUIRED FIRST STEP for any outbound call: the proxy blocks unauthenticated egress.
-  Use whenever an outbound call (git clone/fetch/push, gh, curl, wget, npm, pip, or an
-  HTTP client) to github.com, api.github.com, a package registry, or any external host
-  returns HTTP 511 (header `x-sandbox-proxy-status: auth_pending` or body
-  `{"status":"auth_pending",...}`), HTTP 403 `{"error":"denied",...}`, or when a network
-  command hangs, fails TLS, or behaves oddly behind the egress proxy. Also use
-  PROACTIVELY before token-unaware tools (git/gh/npm/pip) to warm the auth cache. Owns
-  the wire contract, probe/poll engine, backoff polling, human-in-the-loop login relay,
-  transparent server-side token injection, and the warm-then-run pattern. Other skills
-  delegate the handshake here.
+  Choose the sign-in for an outbound command on native developer Outposts, or use
+  the gateway's managed authentication in restricted sandboxes. Use before Git,
+  gh, az, npm, NuGet, pip and HTTP requests, including when local login fails or a
+  user selects AgentOS. Handles per-operation EgressDescribe, 511 auth_pending,
+  proxy denial, credential injection, probes and managed login.
 allowed-tools:
   - Read
   - Bash
@@ -20,10 +13,66 @@ allowed-tools:
 
 # Authenticating outbound network calls inside the sandbox
 
-You are running inside a network-isolated sandbox. You **cannot** reach the internet
-directly. Every outbound HTTP(S) request is forced through an **egress forward proxy**
-that terminates TLS (MITM, with a CA your tools already trust) and asks a **gateway**
-whether to allow the request — and, if so, which credentials to inject.
+## Choose the route before any probe
+
+Use the active tool schemas and session instructions. Only the operator can enable
+`OUTPOST_COMMAND_AUTH=true` on an eligible native Gateway. Never set it in a shell
+or change a grant, proxy, certificate store, or global Git setting.
+
+1. If offered, call **EgressDescribe** for the intended operation. Pass the clean HTTPS
+   URL including its path, without credentials, query, or fragment. Use `git.fetch` or
+   `git.push` with the actual repository URL (the push remote may differ), or an
+   advertised uppercase HTTP method. Check each destination separately, including
+   different organizations on one host. The result describes eligibility only.
+2. Only when Bash or PowerShell advertises **egress**, pass the same target and
+   action with `auth` for that command. If discovery is missing or fails in this mode,
+   stop and explain. Never guess. Do not expose secrets to the model or logs.
+3. **Automatic** uses `auto`. Prefer local for both fetch and push when
+   `local.allowed`, even if AgentOS is connected. No account prompt is needed.
+   Use the CLI's existing login and skip every managed probe on this route.
+   Git and gh may use different accounts. Otherwise use the permitted managed route.
+4. **Explicit choice** uses `local` only if `local.allowed`, or `agentos` only if
+   `agentos.allowed`. If unavailable, explain the reason and stop. Respect existing
+   approvals. A connection for one operation does not grant another.
+5. After local sign-in fails, repeat discovery for that operation. Only in Automatic,
+   after confirmed authentication failure **before any change**, may you make
+   one new attempt with `agentos` if allowed. Never change identity on a policy
+   denial, pending approval, ordinary challenge, TLS error or timeout. A 401 or 403
+   alone is insufficient. Check remote state after a lost reply. Never replay an
+   uncertain or partial write.
+
+Example tool inputs for a user who requested AgentOS for an authorized push.
+Assume origin's push URL matches the one shown.
+
+```json
+{"url":"https://github.com/acme/demo.git","action":"git.push"}
+```
+
+After EgressDescribe confirms the managed option, the shell tool receives
+
+```json
+{"command":"git push origin main","egress":{"auth":"agentos","url":"https://github.com/acme/demo.git","action":"git.push"}}
+```
+
+The option belongs to the tool call. Each command needs its own choice.
+Explicitly routed PowerShell calls keep the working directory but do not rely on
+previous shell environment changes. Split commands that require different identities.
+For managed Git use a single plain Git command in the repository directory.
+Run status checks separately. If saved Git settings conflict with managed proxy
+or TLS settings, report the conflict. Never edit those settings or change the
+declared action to get around a refusal.
+
+**Without the shell option**, follow the session's existing network rules. On
+restricted or cloud sessions, discovery is informational only. Never infer direct
+access from a missing managed account. Stop on an explicit denial. On older kits
+without discovery, use the documented route. If a requested identity cannot be
+selected, explain the limitation.
+
+## Managed route only
+
+The remaining procedure is for the egress proxy. Use only approved probes and
+check the destination and operation separately from any real write. A warm cache
+does not replace discovery. Do not run these steps on a local sign-in.
 
 ## Mental model — read this first
 
@@ -48,12 +97,9 @@ whether to allow the request — and, if so, which credentials to inject.
 
 ## Use Python, not curl/git, to probe auth
 
-The helper scripts are **Python** on purpose. On the Windows local backend, native
-Schannel tools (`curl.exe`, `Invoke-WebRequest`, git-for-Windows) reject the proxy's MITM
-CA and ignore `CURL_CA_BUNDLE`. Python honors `REQUESTS_CA_BUNDLE`/`SSL_CERT_FILE`, so it
-is the single portable path across Docker/Linux **and** Windows-local sandboxes. Use the
-helpers to probe/resolve auth; once warmed, native `git`/`gh` data transfers work because
-the token injection is transparent.
+Use the Python helpers for managed probes. On Windows, follow the session's
+command-scoped CA instructions. A successful probe does not establish TLS trust
+for other clients. If a client cannot verify the proxy certificate, stop and report it.
 
 ## The decision table — classify EVERY response
 
@@ -222,9 +268,8 @@ Rules for warming:
   verification, hit raw IPs, or use a different egress path.
 - **Proxy env missing (exit 12):** report that `HTTP_PROXY`/`HTTPS_PROXY` and the CA bundle
   vars are not set — an environment/config problem, not something you fix by retrying.
-- **Windows TLS rejection:** if a native tool fails TLS against the proxy, that is expected
-  (Schannel rejects the MITM CA). Use the Python helper to probe/warm; native `git`/`gh`
-  data transfers then work via transparent injection.
+- **Windows TLS rejection:** follow the Gateway's managed trust instructions.
+  Never disable verification or install a system root.
 - **Never echo secrets:** you never receive an `Authorization` token, and you must never
   print, log, or store one. The helpers strip caller-supplied `Authorization` /
   `Proxy-Authorization` headers as defense-in-depth.
