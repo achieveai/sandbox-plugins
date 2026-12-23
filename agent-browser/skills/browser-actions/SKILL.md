@@ -123,7 +123,8 @@ the page before you type again.
 | `element_not_clickable`, "no element e12 now" | The page was redrawn. Take a snapshot, and use the new ref. |
 | `element_not_clickable`, "Something covers" | A banner or dialog is in the way. Read, close it, then click. |
 | `element_not_clickable`, "disabled" | A field above it is often missing or wrong. |
-| "a page of its own", "a file window" | You cannot act in a page inside the page, or choose a file. Ask the person to do that step. |
+| "a page of its own" | You cannot act in a page inside the page. Ask the person to do that step. |
+| "The page asks for a file" | Attach one, or close the window: see browser-files. |
 | "A question was cancelled" | The site asked something, and it was not done. Ask the person to do this step. |
 | `browser_busy`, "One press per message" | The second press was not made. Look at the first answer, then decide. |
 | `browser_busy`, other words | Nothing was done. Try again in a moment. |

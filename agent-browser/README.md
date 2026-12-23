@@ -17,6 +17,8 @@ still hold every safety sentence.
   a no, and a press whose outcome nobody knows.
 - **browser-testing**: find out why a page fails: scripts, the requests a page sends, an app on localhost.
   When the person is asked first, and what a yes does not allow.
+- **browser-files**: bring a download into the project and check it, or attach a project file to a site.
+  Where a file went when it did not arrive, and the question before one leaves.
 
 ## Where they load
 
