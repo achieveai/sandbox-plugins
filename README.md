@@ -28,11 +28,12 @@ Then install a plugin from it:
 
 ## Available Plugins
 
-### sandbox (v1.0.0)
+### sandbox (v1.1.0)
 
 Workspace/runtime concerns for a sandboxed agent session: bootstrapping a workspace's memory and
 scripts directories, maintaining task handoff state across a session, and script-based repeatable
-workflows for the sandboxed agent itself. `sandbox` is about *operating inside* the sandbox.
+workflows for the sandboxed agent itself. The `manage-projects` skill covers AgentWorkBench projects
+and project templates. `sandbox` is about *operating inside* the sandbox.
 
 ### sandbox-auth (v2.1.1)
 
@@ -50,7 +51,7 @@ CLI-native Azure DevOps workflows: work items, PR publish/babysit/tend, review-t
 and backlog triage. Every operation runs through a bundled `ado-cli.js`, spawned as a child
 process — no MCP server, no PAT interface. Authenticates via `sandbox-auth:azure-devops`.
 
-### mini-apps (v0.3.1)
+### mini-apps (v0.4.0)
 
 Build AgentWorkBench Mini Web Apps that work with the chat. The `mini-app-sdk` skill wires the
 AWB Mini App SDK (`/_awb/sdk.js`): labels so the user can point at parts of the app, a summary

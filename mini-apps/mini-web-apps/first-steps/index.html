@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First steps</title>
+<style>
+  :root { color-scheme: light dark; }
+  /* A page that supports dark mode must paint its own background: the frame around it may stay white. */
+  body { background: Canvas; color: CanvasText; font: 16px/1.5 system-ui, sans-serif; max-width: 36rem; margin: 0 auto; padding: 1.5rem; }
+  h1 { font-size: 1.5rem; margin: 0; }
+  ul { list-style: none; padding: 0; }
+  li { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 8px; margin: .6rem 0; }
+  label { display: flex; gap: .75rem; padding: .75rem 1rem; cursor: pointer; }
+  input { width: 1.2rem; height: 1.2rem; margin-top: .15rem; flex: none; }
+  small { display: block; opacity: .75; }
+</style>
+</head>
+<body>
+<h1 id="title">First steps</h1>
+<p id="progress" role="status">Loading…</p>
+<ul id="list"></ul>
+<script src="/_awb/sdk.js"></script>
+<script>
+  var saved = __SAVED__;
+  var steps = [];
+  var done = new Set(saved.done);
+  var problem = '';            // what the user sees instead of, or after, the progress
+  var saving = Promise.resolve();
+
+  function progress() { return steps.filter(function (s) { return done.has(s.id); }).length + ' of ' + steps.length + ' done'; }
+
+  // The checkbox and the agent's command both come here. One save at a time, so the last click wins.
+  function setDone(id, value) {
+    if (!steps.some(function (s) { return s.id === id; })) throw new Error('No step has the id ' + id);
+    mark(id, value, '');
+    return saving = saving.catch(function () {}).then(function () {
+      return fetch('done', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': saved.csrf },
+        body: JSON.stringify({ id: id, done: value }) });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return progress();
+    }).catch(function (e) {
+      mark(id, !value, 'That tick could not be saved (' + e.message + '). Try again.');
+      throw new Error(problem);
+    });
+  }
+
+  function mark(id, value, message) {
+    if (value) done.add(id); else done.delete(id);
+    problem = message;
+    render();
+  }
+
+  function status() { return problem ? problem + (steps.length ? ' ' + progress() : '') : progress(); }
+
+  function render() {
+    document.getElementById('progress').textContent = status();
+    document.getElementById('progress').dataset.awb = 'Progress: ' + status();
+    steps.forEach(function (s, i) {
+      var row = document.getElementById('list').children[i];
+      row.querySelector('input').checked = done.has(s.id);
+      row.dataset.awb = 'Step ' + (i + 1) + ' of ' + steps.length + ' (id ' + s.id + '), ' + (done.has(s.id) ? 'done' : 'not done') + ': ' + s.text;
+    });
+  }
+
+  function show(data) {
+    var ids = new Set(data.steps.map(function (s) { return s.id; }));
+    if (ids.size !== data.steps.length || !data.steps.every(function (s) { return s.id && typeof s.id === 'string'; })) {
+      throw new Error('each step needs its own id, as text');
+    }
+    steps = data.steps;
+    document.title = document.getElementById('title').textContent = data.title || 'First steps';
+    steps.forEach(function (s) {
+      var row = document.createElement('li'), label = document.createElement('label'), box = document.createElement('input');
+      var text = document.createElement('span'), help = document.createElement('small');
+      box.type = 'checkbox';
+      box.addEventListener('change', function () { setDone(s.id, box.checked).catch(function () { /* shown on the page */ }); });
+      text.textContent = s.text;
+      help.textContent = s.help || '';
+      text.append(help);
+      label.append(box, text);
+      row.append(label);
+      document.getElementById('list').append(row);
+    });
+    render();
+  }
+
+  fetch('steps.json')
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(show)
+    .catch(function (e) { problem = 'The steps could not be read (' + e.message + '). Check steps.json.'; render(); });
+
+  if (window.awb) {
+    awb.context(function () {
+      return document.title + ': ' + status() + '\nSteps: ' + steps.map(function (s, i) {
+        return (i + 1) + ' [' + s.id + '] ' + (done.has(s.id) ? 'done' : 'not done') + ': ' + s.text;
+      }).join('; ');
+    });
+    awb.command('setDone', {
+      description: 'Tick or untick one step, as its checkbox does.',
+      params: {
+        id: { type: 'string', required: true, description: "The step's id, from the context" },
+        done: { type: 'boolean', required: true, description: 'true ticks it, false unticks it' }
+      }
+    }, function (p) { return setDone(p.id, p.done); });
+  }
+</script>
+</body>
+</html>
