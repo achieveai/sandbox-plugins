@@ -26,6 +26,7 @@ something else, follow the answer.
 | "... was not saved anywhere" | Ask the person before you use the link again. It may work only once. |
 | "The file is still being saved" | Do something else, then look in the folder. |
 | "It is not known where ... went" | Look in the folder, then ask the person to look. Do not click before that. |
+| "Chrome may have blocked it" | Chrome stops a second file that a page makes by itself. Open the page in a new tab, and click once there. |
 | Nothing about a file | Read the page. It may show an error, open the file in the tab, or still prepare it. |
 
 - **One download at a time.** Wait for the answer before the next click. A second file goes to the person's folder.
@@ -59,7 +60,8 @@ something else, follow the answer.
 
 - For a drop area, use `browser_drop` with `target` (the ref of the area) and `paths`.
 - **The person is asked before the file leaves,** also on a site where they allowed testing. Your call waits
-  up to 3 minutes. So say first, in one sentence, which file goes where and why. `localhost` asks nobody.
+  up to 3 minutes. So say first, in one sentence, which file goes where and why. `localhost` asks nobody, unless they
+  stopped testing.
 - **Attached can mean sent.** Many sites upload a file the moment they get it. Attach only the file that the
   person meant, and only once.
 - One yes is for exactly these files on this site. If you change a file, it asks again: finish it first.

@@ -36,6 +36,8 @@ act like a person, and AWB can ask before something is sent.
 - **A yes to testing is no yes to send, buy or delete.** After "Allow on this site" those presses no
   longer ask. So do them only when the person asked for that very thing.
 - A yes is for one site. Another site asks again.
+- **A page that looks like AgentWorkBench asks first, even to read it,** also on `localhost`. Expect one card when the
+  person develops AWB itself. After a no, do not look for another way in.
 - **On localhost, and on a site they allowed by name, nothing asks first any more:** a press goes through at once,
   and `browser_type` also fills password, card and code fields. Use test values, or what the person gave you
   for this test. Never ask them for their own password.

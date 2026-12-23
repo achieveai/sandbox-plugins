@@ -119,6 +119,7 @@ Leave out `browser`. AWB picks, and the result says which one (`on`) and the rea
 | `no_browser_chosen` | They chose to open nothing. Do not open it again. Ask what they want instead. |
 | `tab_in_use` | They are looking at every tab you have, or something else holds the tab. Read the message, tell them, and go on with other work. |
 | `address_refused`, "does not allow agents on this site" | They blocked the site. That is a no. Do not look for another way in. |
+| `address_refused`, "AgentWorkBench itself" | Agents may not use an AgentWorkBench page. Tell the person what to look at or press there. |
 | `extension_outdated` | Ask them to update the AgentWorkBench extension in that browser. |
 | `root_agent_required` | Only the chat's main agent can use their browser. Never hand browser work to a sub-agent: read the page yourself and pass on what it needs. |
 | `owner_turn_required` | This turn was not started by the person. Say what you need, and wait for their message. |
