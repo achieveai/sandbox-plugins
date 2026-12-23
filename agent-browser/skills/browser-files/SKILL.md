@@ -84,7 +84,8 @@ something else, follow the answer.
 | `browser_busy` | Another file is on its way in this browser. Wait for it. |
 | `page_changed` | The page or the field is another one now. Read it, then decide. |
 | `outcome_unknown` | The site may have the file. Read the page before anything else, and never attach it again on a guess. |
-| `no_sandbox` | This chat has no sandbox, so it has no files. Tell the person. |
+| `no_sandbox` | The sandbox may still be starting. Try again in a moment. If that fails too, tell the person. |
+| `sandbox_unavailable` | The file could not be read. Try once more, then tell the person. |
 
 ## Before you say "done"
 

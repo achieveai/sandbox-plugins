@@ -95,7 +95,7 @@ again, if doing it twice does no harm.
 | `page_changed` | The page went to another address first. Read it, then decide. |
 | `read_first` | An earlier action has no known outcome. Read the page with `browser_snapshot` before anything else. |
 | `request_not_found` | That number is gone: the page loaded again, or testing started anew. List the requests again. |
-| `person_has_tab` | They took over this tab. Nothing was done. Wait for their message, or go on with other work. |
+| `person_has_tab` | They took over this tab. Wait for their message, or go on with other work. |
 | `extension_outdated` | Their browser extension is too old for testing. Ask them to update it, and go on without testing. |
 | `outcome_unknown` | The script may have run, and may still run. Read the page. Do not run it again if it could change something. |
 | "the page does not react any more" | Close your tab, and open the address again. In a tab of theirs, ask them. |
