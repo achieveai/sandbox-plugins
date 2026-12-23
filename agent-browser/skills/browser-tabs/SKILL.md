@@ -92,7 +92,7 @@ Leave out `browser`. AWB picks, and the result says which one (`on`) and the rea
   `browser_not_found` with the new handle. Use that one, and read the page first. What you typed
   there did not move along.
 - For a page on `localhost`, only the browser on that same computer shows the right page. Do not try
-  the others.
+  the others. In a chat that runs on an outpost, AWB may ask the person once which browser is there.
 
 ## When it does not work
 
@@ -102,6 +102,7 @@ Leave out `browser`. AWB picks, and the result says which one (`on`) and the rea
 | `browser_offline`, not connected | Say which browser, and ask them to open it. Then stop and wait for their message. |
 | `tab_closed`, `browser_not_found` | The handle has ended. If the message names a new handle, use that. Else open the page again if you still need it, and read it: what you typed is gone. |
 | `tab_closed`, "The person stopped the agent" or "took this tab" | That was their choice. Do not open it again. Ask how to go on. |
+| `no_answer` | They did not say in time which browser is on the outpost's computer, so nothing opened. Tell them, and go on with other work. |
 | `no_browser_chosen` | They chose to open nothing. Do not open it again. Ask what they want instead. |
 | `tab_in_use` | They are looking at every tab you have, or something else holds the tab. Read the message, tell them, and go on with other work. |
 | `address_refused`, "does not allow agents on this site" | They blocked the site. That is a no. Do not look for another way in. |
