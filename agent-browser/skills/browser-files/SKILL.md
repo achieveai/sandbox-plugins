@@ -1,6 +1,6 @@
 ---
 name: browser-files
-description: "Use when a file moves between this chat's sandbox and a website open in the person's own browser in AgentWorkBench: download an export, a report or an attachment with a click and then work with it, or attach a file from the project to a site's upload form with browser_file_upload or browser_drop. Covers where a download goes and how to check that it is complete, what to do when it landed in the person's Downloads folder or nowhere, when the person is asked before a file leaves, and what to do after no_file_window, file_not_allowed, file_too_large, file_changed, needs_person, not_sent or outcome_unknown. For everyday reading, clicking and typing, use browser-actions."
+description: "Use when a file moves between this chat's sandbox and a website open in the person's own browser in AgentWorkBench: download an export, a report or an attachment with a click and then work with it, or attach a file from the project to a site's upload form with browser_file_upload or browser_drop. Covers where a download goes and how to check that it is complete, what to do when it landed in the person's Downloads folder or nowhere, when the person is asked before a file leaves, and what to do when a site may or may not have got it. For everyday reading, clicking and typing, use browser-actions."
 metadata:
   agent-browser-version: "1"
 ---
@@ -9,8 +9,8 @@ metadata:
 
 Goal: get the file to the right place once, know that it is whole, and never click a one-time link twice.
 
-AgentWorkBench (AWB) enforces its own rules whatever this page says. When a tool's answer says
-something else, follow the answer.
+When a tool's answer says something else than this page, follow the answer. AgentWorkBench (AWB) enforces its
+own rules.
 
 ## Get a file from a website
 
@@ -18,17 +18,12 @@ something else, follow the answer.
 2. Click the download with `browser_click`. That is all: the file goes to this project's `downloads` folder.
 3. Read the end of the answer. It says where the file went.
 
-| The answer says | What to do |
-| --- | --- |
-| "Saved ... to ..." | Use exactly that path. The name may differ from the site's: a number, or `.download` at the end. |
-| "The site did not say how long the file is" | Check that it is complete: the last lines of a table, or that the archive opens. |
-| "... is not in this chat's sandbox" | It is in the person's Downloads folder. Ask them to drop it into this chat. Do not click again. |
-| "... was not saved anywhere" | Ask the person before you use the link again. It may work only once. |
-| "The file is still being saved" | Do something else, then look in the folder. |
-| "It is not known where ... went" | Look in the folder, then ask the person to look. Do not click before that. |
-| "Chrome may have blocked it" | Chrome stops a second file that a page makes by itself. Open the page in a new tab, and click once there. |
-| Nothing about a file | Read the page. It may show an error, open the file in the tab, or still prepare it. |
-
+- **"Saved ... to ...":** use exactly that path. The name may differ from the site's: a number, or `.download` at the end.
+- **"The site did not say how long the file is":** check that it is complete: the last lines of a table, or that the
+  archive opens.
+- **Anything else about a file: do not click the download again** before you know where the first one went. The link
+  may work only once. Do what the answer says. Often the person has to look, or to drop the file into this chat.
+- **Nothing about a file:** read the page. It may show an error, open the file in the tab, or still prepare it.
 - **One download at a time.** Wait for the answer before the next click. A second file goes to the person's folder.
 - **Largest file:** 64 MB, or 8 MB when the project runs on an outpost. For a bigger export, choose a shorter
   period or a smaller format.
@@ -72,22 +67,13 @@ something else, follow the answer.
 - To close the page's file window without a file, call `browser_file_upload` with `{"paths": []}`.
 - **Sending the form is a step of its own.** It can ask the person again.
 
-## Answers
+## When a file does not go through
 
-| Answer | What to do |
-| --- | --- |
-| `no_file_window` | The page asks for no file now. Click the button that asks for one, then attach. |
-| `needs_person` | This site opens its own picker. Ask the person to choose the file: it is in the Files panel. |
-| `file_not_found` | Check the name and the folder. |
-| `file_not_allowed` | Read why. After "The person said not now", go on without it. Do not ask again until they write. |
-| `file_too_large` | Make it smaller, or ask the person to attach it themselves. |
-| `file_changed` | The file changed while the question was open. Check it, then attach it again. |
-| `not_sent` | Nothing arrived at the page. Try once more. |
-| `browser_busy` | Another file is on its way in this browser. Wait for it. |
-| `page_changed` | The page or the field is another one now. Read it, then decide. |
-| `outcome_unknown` | The site may have the file. Read the page before anything else, and never attach it again on a guess. |
-| `no_sandbox` | The sandbox may still be starting. Try again in a moment. If that fails too, tell the person. |
-| `sandbox_unavailable` | The file could not be read. Try once more, then tell the person. |
+The answer says what happened and what to do. Beyond that:
+
+- **The site may have the file:** read the page before anything else, and never attach it again on a guess.
+- **They said not now:** go on without it. Do not ask again until they write.
+- **Only the person can answer the site's own picker:** tell them the file's name, and that it is in the Files panel.
 
 ## Before you say "done"
 
