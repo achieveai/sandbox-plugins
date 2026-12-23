@@ -64,7 +64,11 @@ act like a person, and AWB can ask before something is sent.
 | Live connection closed before the click | The page sends over a connection that was gone. Reload, and try once more. |
 
 3. Say the cause with its proof: "Save got a 500 from `/api/orders`: the answer names a missing column."
-   Do not press Save again to be sure: it may save twice.
+4. **Look for a second cause.** The first one can hide the next: a button that broke in the page's code never
+   reached the server.
+   - Nothing was sent: reload the page and press once more. That cannot save twice.
+   - Something was sent, or you do not know: do not press again to be sure, it may save twice. Say that you
+     did not try it again.
 
 "Recording is on from now": what happened before is not in the list. Reload the page, then do the action
 again, if doing it twice does no harm.
@@ -105,5 +109,6 @@ The answer says what happened and what to do. Beyond that:
 ## Before you say "found it"
 
 - [ ] You name the proof: the status, the error text, or the file and line.
+- [ ] You know whether it works once that cause is out of the way, or you say that you do not.
 - [ ] You say what you did not test.
 - [ ] You left no test data on a real site without telling them.
