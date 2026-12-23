@@ -1,0 +1,8 @@
+{
+  "id": "first-steps",
+  "name": "First steps",
+  "description": "A checklist for someone new to the team. Change steps.json to make it yours.",
+  "entry": "app.py",
+  "runtime": "python3",
+  "shareFiles": ["app.py", "index.html", "steps.json"]
+}

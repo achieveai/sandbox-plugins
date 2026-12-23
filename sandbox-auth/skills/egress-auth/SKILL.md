@@ -1,18 +1,11 @@
 ---
 name: egress-auth
 description: >-
-  Core sandbox egress authentication skill — the shared engine that github /
-  azure-devops / microsoft-graph / connect reference and use. Authentication is a
-  REQUIRED FIRST STEP for any outbound call: the proxy blocks unauthenticated egress.
-  Use whenever an outbound call (git clone/fetch/push, gh, curl, wget, npm, pip, or an
-  HTTP client) to github.com, api.github.com, a package registry, or any external host
-  returns HTTP 511 (header `x-sandbox-proxy-status: auth_pending` or body
-  `{"status":"auth_pending",...}`), HTTP 403 `{"error":"denied",...}`, or when a network
-  command hangs, fails TLS, or behaves oddly behind the egress proxy. Also use
-  PROACTIVELY before token-unaware tools (git/gh/npm/pip) to warm the auth cache. Owns
-  the wire contract, probe/poll engine, backoff polling, human-in-the-loop login relay,
-  transparent server-side token injection, and the warm-then-run pattern. Other skills
-  delegate the handshake here.
+  Choose the sign-in for an outbound command on native developer Outposts, or use
+  the gateway's managed authentication in restricted sandboxes. Use before Git,
+  gh, az, npm, NuGet, pip and HTTP requests, including when local login fails or a
+  user selects AgentOS. Handles per-operation EgressDescribe, 511 auth_pending,
+  proxy denial, credential injection, probes and managed login.
 allowed-tools:
   - Read
   - Bash
@@ -20,10 +13,73 @@ allowed-tools:
 
 # Authenticating outbound network calls inside the sandbox
 
-You are running inside a network-isolated sandbox. You **cannot** reach the internet
-directly. Every outbound HTTP(S) request is forced through an **egress forward proxy**
-that terminates TLS (MITM, with a CA your tools already trust) and asks a **gateway**
-whether to allow the request — and, if so, which credentials to inject.
+## Choose the route before any probe
+
+Use the active tool schemas and session instructions. Only the operator can enable
+`OUTPOST_COMMAND_AUTH=true` on an eligible native Gateway. Never set it in a shell
+or change a grant, proxy, certificate store, or global Git setting.
+
+1. If offered, call **EgressDescribe** for the intended operation. Pass the clean HTTPS
+   URL including its path, without credentials, query, or fragment. Use `git.fetch` or
+   `git.push` with the actual repository URL (the push remote may differ), or an
+   advertised uppercase HTTP method. Check each destination separately, including
+   different organizations on one host. The result describes eligibility only.
+2. Only when Bash or PowerShell advertises **egress**, pass the same target and
+   action with `auth` for that command. Stop on discovery failure. If the
+   tool is missing, ask the user to enable `sandbox:EgressDescribe` in Manage Modes
+   under Agent tools. Keep secrets out of messages and logs.
+3. **Automatic** uses `auto`. Prefer local for both fetch and push when
+   `local.allowed`, even if AgentOS is connected. No account prompt is needed.
+   Use the CLI's existing login and skip every managed probe on this route.
+   Git and gh may use different accounts. Otherwise use the permitted managed route.
+4. **Explicit choice** uses `local` only if `local.allowed`, or `agentos` only if
+   `agentos.allowed`. If unavailable, explain the reason and stop. Respect existing
+   approvals. A connection for one operation does not grant another.
+5. After local sign-in fails, repeat discovery for that operation. Only in Automatic,
+   after confirmed authentication failure **before any change**, may you make
+   one new attempt with `agentos` if allowed. Never change identity on a policy
+   denial, pending approval, ordinary challenge, or a TLS, configuration or
+   network error. A 401 or 403 alone is insufficient. Check remote state after a
+   lost reply. Never replay an uncertain or partial write.
+
+Example tool inputs for a user who requested AgentOS for an authorized push.
+Assume origin's push URL matches the one shown.
+
+```json
+{"url":"https://github.com/acme/demo.git","action":"git.push"}
+```
+
+After EgressDescribe confirms the managed option, the shell tool receives
+
+```json
+{"command":"git push origin main","egress":{"auth":"agentos","url":"https://github.com/acme/demo.git","action":"git.push"}}
+```
+
+The option belongs to the tool call. Each command needs its own choice.
+Routed PowerShell calls keep the working directory but neither restore nor
+save environment changes. Split commands that require different identities.
+
+**Managed Git** requires one plain Git command. Set the working directory
+separately. Use an explicit HTTPS URL or a named remote that resolves to the
+same single HTTPS URL. Check the push destination separately.
+
+- Use `git.fetch` for fetch, pull, clone or ls-remote. Use `git.push` for push.
+- Run status checks separately. No wrappers, chained commands, `-C`, `-c`,
+  proxy or certificate overrides. Report conflicting configuration.
+- Check each submodule separately. Recursive submodule updates require local
+  auth and permission for every destination.
+
+**Without the shell option**, follow the session's existing network rules. On
+restricted or cloud sessions, discovery is informational only. Never infer direct
+access from a missing managed account. Stop on an explicit denial. On older kits
+without discovery, use the documented route. If a requested identity cannot be
+selected, explain the limitation.
+
+## Managed route only
+
+Skip these steps on a local sign-in. Authorize every probe separately from
+the real command. A cached login does not replace discovery. The warm-then-run
+wrapper examples apply only to legacy shells without `egress`.
 
 ## Mental model — read this first
 
@@ -38,7 +94,7 @@ whether to allow the request — and, if so, which credentials to inject.
    progress. `511` is the captive-portal code: "authenticate to gain network access." It
    is deliberately **not** a `2xx`, so it can never be mistaken for a successful response.
 3. **`auth_pending` is a handshake, not an answer.** When you see it, **poll** the same
-   request until the gateway resolves it to Allow (real response) or Deny (403). If the
+   safe probe until Allow or Deny. Never poll by replaying a write. If the
    pending `message` asks a human to do something (e.g. "visit a URL, enter a code"),
    **relay it to the human and wait**.
 4. **The proxy env is already set for you.** `HTTP_PROXY`/`HTTPS_PROXY` carry a
@@ -48,12 +104,9 @@ whether to allow the request — and, if so, which credentials to inject.
 
 ## Use Python, not curl/git, to probe auth
 
-The helper scripts are **Python** on purpose. On the Windows local backend, native
-Schannel tools (`curl.exe`, `Invoke-WebRequest`, git-for-Windows) reject the proxy's MITM
-CA and ignore `CURL_CA_BUNDLE`. Python honors `REQUESTS_CA_BUNDLE`/`SSL_CERT_FILE`, so it
-is the single portable path across Docker/Linux **and** Windows-local sandboxes. Use the
-helpers to probe/resolve auth; once warmed, native `git`/`gh` data transfers work because
-the token injection is transparent.
+Use the Python helpers for managed probes. On Windows, follow the session's
+command-scoped CA instructions. A successful probe does not establish TLS trust
+for other clients. If a client cannot verify the proxy certificate, stop and report it.
 
 ## The decision table — classify EVERY response
 
@@ -61,7 +114,7 @@ Check, in this order: the **header**, then the **status + body shape**.
 
 | Signal | Meaning | What you do |
 |---|---|---|
-| Header `x-sandbox-proxy-status: auth_pending` **OR** body `{"status":"auth_pending",...}` **OR** status `511` | **AUTH PENDING** — out-of-band login in progress. Body has `request_id`, `retry_after_seconds`, `message`. | Enter the **polling loop** (the helper does this). If `message` requires a user action, **relay it to the human** and keep polling. |
+| Header `x-sandbox-proxy-status: auth_pending` **OR** body `{"status":"auth_pending",...}` **OR** status `511` | **AUTH PENDING** — out-of-band login in progress. Body has `request_id`, `retry_after_seconds`, `message`. | Poll only a safe probe. Never replay a write. If `message` requires a user action, **relay it to the human** and keep polling. |
 | Status `403` with body `{"error":"denied","reason":"..."}` | **DENIED by policy.** No token will be issued for this. | **Stop.** Report the `reason`. Do not retry. Do not try to bypass the proxy. |
 | Status `2xx` (no auth_pending marker) | **ALLOWED.** Token was injected (or none needed). Real upstream response. | Proceed — use the body. |
 | Status `4xx`/`5xx` that is **not** the `403 denied` shape and **not** auth_pending (e.g. a 401/404 from GitHub) | **Genuine upstream error.** | Handle as a normal API error. Do NOT treat as a proxy/auth problem. |
@@ -110,7 +163,7 @@ without polling.)
   |---|---|---|
   | `0`  | **Allowed**, upstream `2xx`. Auth resolved and cached. | Proceed; warm succeeded. |
   | `10` | **Denied** by policy. | Stop; report `reason`. Do not retry or bypass. |
-  | `11` | **Auth-pending timeout** (deadline / max attempts / refused unsafe retry). | Relay the last `[HITL_REQUIRED]` message + `verification_url` to the human, wait for them to finish login, then re-run the same command. |
+  | `11` | **Auth-pending timeout** (deadline / max attempts / refused unsafe retry). | Relay the last `[HITL_REQUIRED]` message + `verification_url` to the human, wait for login, then repeat only a safe probe. Verify remote state before any further write. |
   | `12` | **Proxy env missing/misconfigured.** | Report the environment problem; do not retry blindly or go direct. |
   | `20` | **Allowed but upstream non-2xx** (e.g. GitHub returned 401/404/5xx). | Handle as an upstream error; injected creds may be wrong or the endpoint failed. |
   | `30` | **Transport/other error.** | Treat as a normal network failure. |
@@ -123,7 +176,9 @@ without polling.)
    `Retry-After` header, else the configured backoff). Sleep that long.
 3. **Retry the SAME idempotent request.** Only `GET`/`HEAD`/`OPTIONS` are retried
    automatically. For unsafe methods (`POST`/`PUT`/`PATCH`/`DELETE`) the helper refuses to
-   auto-retry and exits `11` — warm with a GET first, then issue the mutation once.
+   auto-retry and exits `11`. Before a planned write, use a separately permitted
+   GET if a probe is needed. If the write was already attempted, verify remote
+   state and stop on any uncertainty.
 4. Backoff grows `×2`, capped at `--max-backoff`; the gateway's `retry_after_seconds`
    always takes precedence.
 5. Stop on **Allowed** (`0`/`20`), **Denied** (`10`), `--max-attempts`, or the overall
@@ -135,6 +190,19 @@ without polling.)
 `microsoft-graph` are thin wrappers that only choose the right probe URL/scopes and then
 delegate the handshake here. When you are sent here with a `PROBE_URL` (and optional
 `BUDGET` seconds, default `300`), do exactly this:
+
+When the shell offers `egress`, first check **EgressDescribe** for this separate
+`GET`. Use its clean HTTPS URL and method for discovery and for the probe's own
+`egress` with `auth=agentos`. Proceed only if `agentos.allowed`. Keep queries
+such as `?service=git-upload-pack` or `?api-version=7.0` only in the actual
+request. A Git probe uses `GET` on the path ending in `/info/refs`. For example,
+the helper's own routing input can be
+
+```json
+{"egress":{"auth":"agentos","url":"https://github.com/acme/demo.git/info/refs","action":"GET"}}
+```
+
+The real Git call still needs the original repository URL and Git action.
 
 1. Run the engine against the probe URL (it polls through `auth_pending` internally — do
    **not** wrap it in your own retry loop):
@@ -151,15 +219,15 @@ delegate the handshake here. When you are sent here with a `PROBE_URL` (and opti
 
    | Exit | Verdict | Tell the user |
    |---|---|---|
-   | `0`  | **SUCCESS** | Auth for `<host>` is ready; subsequent calls are transparent. Mention elapsed time if notable. |
+   | `0`  | **SUCCESS** | This probe succeeded. Check each real operation separately. Mention elapsed time if notable. |
    | `10` | **FAILED (denied)** | Policy denied this host; report `reason`. Do not retry/bypass. |
    | `11` | **TIMEOUT** | Login did not complete in time; relay the pending `message`/`verification_url` and ask to retry. |
    | `12` | **FAILED (proxy env)** | Egress proxy env is missing/misconfigured — an environment problem. |
    | `20` | **FAILED (upstream)** | Token injected but the service returned non-2xx; likely scopes/permissions or a bad probe URL. |
    | `30`/`2` | **FAILED** | Transport or usage error; fix and retry. |
 
-4. **Never make real API calls before this reports SUCCESS**, and after SUCCESS you do **not**
-   re-run per request — the proxy caches the token for the host.
+4. After a required probe succeeds, use the real operation's own permitted route.
+   A cached token grants no extra permissions.
 
 
 ## HITL relay of device-code / login prompts
@@ -174,14 +242,13 @@ the human **verbatim and prominently**, then pause:
 - Never invent codes or URLs. If the `message` has no actionable URL, report that the
   gateway is waiting on an out-of-band approval, give the `request_id`, and ask the human
   to approve on their side.
-- After the human confirms, re-run the helper (or the warm wrapper). Tokens are cached on
-  success, so the next call resolves immediately.
+- After confirmation, repeat only the safe probe. Never rerun a wrapper that may have written data.
 
-## Warm-then-run (for git / gh / npm / pip)
+## Legacy warm-then-run only (git / gh / npm / pip)
 
-These tools cannot parse `auth_pending`, so **warm the cache first** with an idempotent
-probe, then run the real command — which now sails through because the token is injected
-transparently and cached (keyed on session+provider+rule+host+port+scopes).
+These wrappers are only for managed shells **without** the `egress` option.
+Use only permitted probes and commands. For a repository-only probe, include
+`--no-api` to avoid an extra request to `api.github.com`.
 
 `${CLAUDE_PLUGIN_ROOT}/scripts/warm-github-auth.py` drives the probes for you:
 
@@ -191,12 +258,12 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/warm-github-auth.py" --api
 gh api /user
 
 # Warm the git smart-HTTP endpoint for a specific repo, then clone:
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/warm-github-auth.py" --git-url https://github.com/OWNER/REPO.git
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/warm-github-auth.py" --no-api --git-url https://github.com/OWNER/REPO.git
 git clone https://github.com/OWNER/REPO.git
 
 # Warm AND run the real command in one call (everything after `--`):
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/warm-github-auth.py" \
-  --git-url https://github.com/OWNER/REPO.git \
+  --no-api --git-url https://github.com/OWNER/REPO.git \
   -- git clone https://github.com/OWNER/REPO.git
 
 # Warm an arbitrary host before installing from it:
@@ -207,13 +274,13 @@ Rules for warming:
 - The probe must be **idempotent and cheap** (a `GET` to a root/metadata endpoint).
 - If warming exits **`10` (denied)**, do **not** run the real command — it will also be
   denied. Report the reason.
-- If warming exits **`11` (pending-timeout)**, do the **HITL relay**, wait, then warm again.
-- Warm once per host per session — you need not re-warm before every command.
+- If the probe times out, relay the login prompt and repeat only the safe probe after confirmation.
+- Reuse valid cached sign-ins. Check each operation separately.
 
 ## Failure & edge cases
 
 - **Timeout exhausted (exit 11):** treat as "needs a human". Relay the message +
-  `request_id` + `verification_url`, pause, and retry after confirmation. Never silently
+  `request_id` + `verification_url`, pause, and retry only the safe probe after confirmation. Never silently
   give up or fabricate success.
 - **Looping pending with no change:** after the human says they finished login, warm once
   more. If it still times out, report that the gateway never resolved the pending auth and
@@ -222,9 +289,8 @@ Rules for warming:
   verification, hit raw IPs, or use a different egress path.
 - **Proxy env missing (exit 12):** report that `HTTP_PROXY`/`HTTPS_PROXY` and the CA bundle
   vars are not set — an environment/config problem, not something you fix by retrying.
-- **Windows TLS rejection:** if a native tool fails TLS against the proxy, that is expected
-  (Schannel rejects the MITM CA). Use the Python helper to probe/warm; native `git`/`gh`
-  data transfers then work via transparent injection.
+- **Windows TLS rejection:** follow the Gateway's managed trust instructions.
+  Never disable verification or install a system root.
 - **Never echo secrets:** you never receive an `Authorization` token, and you must never
   print, log, or store one. The helpers strip caller-supplied `Authorization` /
   `Proxy-Authorization` headers as defense-in-depth.

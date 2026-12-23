@@ -1,0 +1,9 @@
+{
+  "title": "First steps",
+  "steps": [
+    {"id": "ask", "text": "Ask the agent what this project is for", "help": "Type it in the chat beside this app."},
+    {"id": "files", "text": "Open the Files panel and look around", "help": "The project's files are kept there."},
+    {"id": "point", "text": "Point at one of these steps and ask about it", "help": "Use the Point button above the app."},
+    {"id": "change", "text": "Ask the agent to add a step of your own", "help": "It edits steps.json in this app's folder."}
+  ]
+}
