@@ -38,13 +38,14 @@ You need not list the actions first. These are the others and their `toolArgumen
 | --- | --- |
 | `browser_navigate` | `{"url": "https://..."}` |
 | `browser_snapshot`, `browser_navigate_back` | none |
-| `browser_click`, `browser_hover` | `{"target": "e25"}` |
+| `browser_click`, `browser_hover` | `{"target": "e25"}`. A click also takes `"doubleClick": true`, `"button": "right"` and `"modifiers": ["Shift"]` |
 | `browser_type` | `{"target": "e8", "text": "blue lamp", "submit": true}` (`submit` presses Enter) |
 | `browser_select_option` | `{"target": "e17", "values": ["Damaged"]}` |
 | `browser_press_key` | `{"key": "Escape"}` |
 | `browser_wait_for` | `{"text": "Saved"}`, `{"textGone": "Loading"}` or `{"time": 5}` |
 | `browser_take_screenshot` | `{"type": "jpeg"}` |
 | `browser_drag` | `{"startTarget": "e12", "endTarget": "e30"}` (only where AWB has testing switched on) |
+| `browser_mouse_click_xy`, `browser_mouse_move_xy` | `{"x": 410, "y": 220}`, for what has no ref (below) |
 
 ## Fewer calls
 
@@ -73,6 +74,19 @@ You need not list the actions first. These are the others and their `toolArgumen
 - A tick box such as "Subscribe" needs the person's yes. Leave it out too, and use `browser_click`.
 - "Only the first 3 fields were filled": fix the named field, and send only the rest.
 - What the person typed is theirs. Ask them to clear it, or leave it.
+
+## What has no ref: a drawing, a map, a canvas
+
+1. `browser_take_screenshot`. Its answer says the size, such as 1280 x 720. A point counts in that size, from the
+   top left.
+2. `browser_mouse_click_xy` on the middle of the thing.
+3. Take a new picture. The snapshot does not show what changed inside a drawing.
+
+- With a ref, use `browser_click`: a ref still fits after the page moved, a point does not.
+- Only the visible part has points. `browser_press_key {"key": "PageDown"}` moves the page; then take a new picture.
+- A right click opens a menu only where the page has one of its own.
+- **AWB cannot read a drawing, so no card may come.** When a click in it could send, buy or delete, ask the person in
+  the chat first.
 
 ## When AWB asks the person
 
