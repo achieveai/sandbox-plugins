@@ -1,6 +1,6 @@
 ---
 name: browser-tabs
-description: "Use when you open, reuse, close or choose tabs in the person's own browser in AgentWorkBench, with OpenBrowserTab, RunBrowserTool or CloseBrowser (handles that start with u-). Covers which tab to reuse, when two tabs are worth it, a tab the person gave with @ or named in words such as \"use my mail tab\", which browser a page opens in and why, a page the person moved to another browser, and what to do after browser_offline, tab_closed, browser_not_found, no_browser_chosen, tab_in_use or address_refused. For reading, clicking and typing in a page, use browser-actions."
+description: "Use when you open, reuse, close or choose tabs in the person's own browser in AgentWorkBench, with OpenBrowserTab, RunBrowserTool or CloseBrowser (handles that start with u-). Covers which tab to reuse, when two tabs are worth it, a tab the person gave with @ or named in words such as \"use my mail tab\", which browser a page opens in and why, a page the person moved to another browser, and what to do after browser_offline, tab_closed, browser_not_found, person_has_tab, no_browser_chosen, tab_in_use or address_refused. For reading, clicking and typing in a page, use browser-actions."
 metadata:
   agent-browser-version: "1"
 ---
@@ -67,6 +67,18 @@ their work in it.
 - If a click there opens a new tab, that one is not yours. The result gives its address. Open that
   address if you need it.
 
+### When they take a tab over
+
+With a right-click the person can take over any tab you work in, and later hand it back.
+
+- `person_has_tab`: they are working there now. Your tab and handle stay. Do not try again in a loop, do
+  not open the same page elsewhere, and do not ask them to hurry. Go on with other work, or say what
+  you wait for and end your turn.
+- After they hand it back, the first press answers `page_changed`. Read the page first, then see what
+  they already did, so you do not do it twice.
+- `outcome_unknown` when they took it over in the middle of a step: something was typed or run. Do not
+  repeat it. Read the page when you have it back.
+
 ### Naming a tab in words
 
 - Put in `tab` only words that the person wrote, such as `mail` for "use my mail tab".
@@ -102,6 +114,7 @@ Leave out `browser`. AWB picks, and the result says which one (`on`) and the rea
 | `browser_offline`, not connected | Say which browser, and ask them to open it. Then stop and wait for their message. |
 | `tab_closed`, `browser_not_found` | The handle has ended. If the message names a new handle, use that. Else open the page again if you still need it, and read it: what you typed is gone. |
 | `tab_closed`, "The person stopped the agent" or "took this tab" | That was their choice. Do not open it again. Ask how to go on. |
+| `person_has_tab` | They took the tab over. Wait for their message, or go on with other work. |
 | `no_answer` | They did not say in time which browser is on the outpost's computer, so nothing opened. Tell them, and go on with other work. |
 | `no_browser_chosen` | They chose to open nothing. Do not open it again. Ask what they want instead. |
 | `tab_in_use` | They are looking at every tab you have, or something else holds the tab. Read the message, tell them, and go on with other work. |
