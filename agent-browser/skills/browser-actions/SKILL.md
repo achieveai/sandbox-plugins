@@ -71,22 +71,14 @@ You need not list the actions first. These are the others and their `toolArgumen
 - **A list shows its choices in the snapshot, under it.** Set it with type `combobox` and one of those texts, word
   for word. Never guess one. Only when the answer says that it is no list that can be set: click it, read, and click
   the option.
-- **Leave out passwords, card numbers and codes.** One such field stops the whole call. Fill in the rest, ask the
-  person to type that one in the tab, and read the page after.
+- **Leave out passwords, card numbers and codes:** the person types those in the tab. One such field stops the whole call.
 - A tick box such as "Subscribe" needs the person's yes. Leave it out too, and use `browser_click`.
-- "Only the first 3 fields were filled": fix the named field, and send only the rest.
 - What the person typed is theirs. Ask them to clear it, or leave it.
 
 ## What has no ref: a drawing, a map, a canvas
 
-1. `browser_take_screenshot`. Its answer says the size, such as 1280 x 720. A point counts in that size, from the
-   top left.
-2. `browser_mouse_click_xy` on the middle of the thing.
-3. Take a new picture. The snapshot does not show what changed inside a drawing.
-
-- With a ref, use `browser_click`: a ref still fits after the page moved, a point does not.
-- Only the visible part has points. `browser_press_key {"key": "PageDown"}` moves the page; then take a new picture.
-- A right click opens a menu only where the page has one of its own.
+- Take a picture, click the middle of the thing with `browser_mouse_click_xy`, and take a new picture: the snapshot does
+  not show what changed inside a drawing. A point counts in the picture's size, and only the visible part has points.
 - **AWB cannot read a drawing, so no card may come.** When a click in it could send, buy or delete, ask the person in
   the chat first.
 
@@ -120,13 +112,8 @@ Pressing again could order twice.
 
 After typing, read the page before you type again. A read or a picture that failed you can simply repeat.
 
-## When a press does not go through
-
-The answer says what happened. Beyond that:
-
-- **Something covers it:** a banner or dialog is in the way. Read, close that one, then click.
-- **It is disabled:** a field above it is often missing or wrong.
-- **A page inside the page:** you cannot act in there. Ask the person to do that step.
+**When a press does not go through,** the answer says why. When a button is disabled, a field above it is often missing or
+wrong. In a page inside the page you cannot act: ask the person to do that step.
 
 ## Before you say "done"
 
