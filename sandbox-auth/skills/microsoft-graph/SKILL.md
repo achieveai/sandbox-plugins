@@ -1,15 +1,10 @@
 ---
 name: microsoft-graph
 description: >-
-  ALWAYS use this FIRST — before any Microsoft Graph / Microsoft 365 operation — to
-  authenticate the sandbox AND to get the correct API recipe. Trigger this before any request
-  to graph.microsoft.com: reading a profile (/me), mail (incl. focused inbox + shared mailboxes),
-  calendar (incl. shared calendars), Teams teams/channels/chats, **meeting chat, transcripts,
-  recordings, attendance**, OneDrive, SharePoint, directory/people, or unified search. The sandbox
-  blocks unauthenticated egress, so Graph calls fail until auth runs; and several M365 flows are
-  non-discoverable (e.g. you CANNOT list /me/onlineMeetings — you must filter by joinWebUrl). This
-  skill owns both: the auth handshake (delegated to egress-auth) and per-domain recipes under
-  reference/. Do NOT guess Graph endpoints or call Graph before auth reports SUCCESS.
+  Choose a sign-in and the matching verified API recipe for Microsoft Graph
+  operations, including mail, calendars, Teams meetings, chats, transcripts,
+  recordings, attendance, OneDrive, SharePoint, profiles and search. Check the
+  operation before any managed login. Read the matching domain reference.
 argument-hint: "[optional: space-separated Graph scopes, e.g. 'User.Read Mail.Read']"
 allowed-tools: Bash Read
 user-invocable: true
@@ -18,12 +13,13 @@ shell: bash
 
 # Microsoft Graph (M365) — auth setup + operation recipes
 
-Two jobs: **(1)** set up Graph auth through the sandbox egress proxy (a prerequisite — the proxy
-acquires/caches the OAuth token and injects it server-side; you never hold it), and **(2)** point you
-at the **correct, verified API recipe** for the M365 operation you need (the recipes live in
-`reference/` — read the one for your domain instead of guessing endpoints).
+Follow **sandbox-auth:egress-auth → Choose the route before any probe**.
+On supported Outposts check EgressDescribe for the actual operation first.
+For local access skip Step 1, read the matching recipe, and use a client
+with its own authorized sign-in. Step 1 and proxy transport advice apply only
+to managed access.
 
-## Step 1 — authenticate (always first)
+## Step 1 — authenticate (managed only)
 
 The handshake (wire contract, `auth_pending` polling, login/ManualToken relay, token injection,
 exit codes) is owned by **`sandbox-auth:egress-auth`** — do not reimplement it.
@@ -33,8 +29,9 @@ exit codes) is owned by **`sandbox-auth:egress-auth`** — do not reimplement it
 2. Use **`sandbox-auth:egress-auth`** → its **"set up auth for a probe URL"** procedure with
    `PROBE_URL = https://graph.microsoft.com/v1.0/me` and `BUDGET = 300`. Relay any `[HITL_REQUIRED]`
    line verbatim; **do not write your own retry loop**.
-3. Report SUCCESS / FAILED / TIMEOUT per the egress-auth exit-code table. After SUCCESS the token is
-   cached for the session — don't re-auth per call.
+3. Report SUCCESS / FAILED / TIMEOUT per the egress-auth exit-code table.
+   A successful `GET /me` does not authorize other actions. When the shell offers
+   `egress`, check the probe and each real operation separately.
 
 ## Step 2 — pick the recipe (read the matching reference)
 
@@ -64,7 +61,7 @@ exit codes) is owned by **`sandbox-auth:egress-auth`** — do not reimplement it
    does not (unless an operator adds `*.sharepoint.com` to the egress policy).
 4. **`/communications/callRecords` is app-only** — a delegated token gets `403 Forbidden`. Use the
    per-meeting artifact APIs instead.
-5. **Don't put `Authorization` headers in your requests** — the proxy injects the token. Don't echo
+5. For managed calls, **don't put `Authorization` headers in your requests** — the proxy injects the token. Don't echo
    tokens.
 
 ## Transport: curl vs the Python helper

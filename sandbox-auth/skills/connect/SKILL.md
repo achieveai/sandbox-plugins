@@ -1,14 +1,9 @@
 ---
 name: connect
 description: >-
-  ALWAYS use this FIRST — before calling ANY external service that does not have a
-  dedicated skill — to authenticate the sandbox. Trigger this before the first request
-  to a third-party API (Slack, Salesforce, OpenAI, Stripe, an internal service, etc.).
-  The sandbox blocks unauthenticated egress, so calls will fail until this runs. Provide
-  the service's probe URL (an endpoint that returns 2xx when authenticated). For GitHub
-  use sandbox-auth:github, for Azure DevOps use sandbox-auth:azure-devops, and for
-  Microsoft Graph use sandbox-auth:microsoft-graph. Do NOT call the target API until this
-  reports SUCCESS.
+  Check sign-in options for a third-party API or registry without a dedicated
+  skill. Use before network calls and managed login probes. For GitHub, Azure
+  DevOps and Microsoft Graph use the corresponding sandbox-auth skill.
 argument-hint: <probe URL, e.g. "https://api.github.com/user">
 allowed-tools: Bash Read
 user-invocable: true
@@ -17,9 +12,12 @@ shell: bash
 
 # Connect — generic sandbox auth setup
 
-Set up authentication for an external service through the sandbox egress proxy. This is a
-**prerequisite** — the sandbox cannot reach a protected API until the proxy has acquired and
-cached a token on the user's behalf.
+Follow **sandbox-auth:egress-auth → Choose the route before any probe**.
+On supported Outposts check EgressDescribe for the actual operation first.
+If local is selected, use the CLI's existing sign-in and skip the rest of
+this skill. Continue below only for an allowed managed route.
+
+## Managed sign-in
 
 This skill is a **thin wrapper**. It only picks the probe URL and reports the result. All
 handshake mechanics — the wire contract, polling through `auth_pending`, the human-in-the-loop
@@ -46,11 +44,12 @@ skill. **Do not reimplement them here.**
    `[HITL_REQUIRED]` login prompt. **Do not write your own retry loop.**
 
 4. **Report** the SUCCESS / FAILED / TIMEOUT verdict exactly as the `egress-auth` exit-code table
-   defines. On SUCCESS, the user may make API calls to the host; the token is cached for the session.
+   defines. A successful probe only confirms that request. Check each target operation
+   separately and pass its own route when the shell offers `egress`.
 
 ## Rules (the rest are owned by `sandbox-auth:egress-auth`)
 
 - **Never call the target API before SUCCESS.** **Never bypass the proxy** or disable CA verification.
-- On **FAILED (denied)**, the service is not permitted by the egress policy — ask the user to add it
-  to the scenario's `egressPolicy.services` rather than retrying.
-- One auth per host per session — do not re-run before every request.
+- On **FAILED (denied)**, the service is not permitted by the egress policy — report the reason
+  and stop.
+- Keep using a valid cached login. Each operation still needs permission.
