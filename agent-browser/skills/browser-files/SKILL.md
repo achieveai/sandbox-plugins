@@ -27,6 +27,8 @@ own rules.
 - **One download at a time.** Wait for the answer before the next click. A second file goes to the person's folder.
 - **Largest file:** 64 MB, or 8 MB when the project runs on an outpost. For a bigger export, choose a shorter
   period or a smaller format.
+- **A file that the site makes in a new tab** goes to the person's Downloads folder, not here. Ask them to drop it into
+  this chat. If the page also offers a plain download link, use that one instead of a second try.
 - **A PDF that opens in the tab** is not a download. Look for the page's own Download button.
 - Only your own clicks bring a file here. What the person downloads themselves stays with them.
 
