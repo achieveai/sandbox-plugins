@@ -63,8 +63,10 @@ and details the agent reads (`ReadMiniAppContext`), and commands the agent runs
 Use the person's own browser well from an AgentWorkBench chat. The `browser-tabs` skill covers
 reusing, opening and closing tabs, a tab the person gave with `@`, and which browser a page opens
 in. The `browser-actions` skill covers reading, clicking and typing with few calls, the card that
-asks the person first, and a press whose outcome nobody knows. AgentWorkBench enforces the rules;
-the skills only hold the advice.
+asks the person first, and a press whose outcome nobody knows. The `browser-testing` skill finds
+out why a page fails or is slow. The `browser-files` skill brings a download into the project and
+attaches a project file to a site. AgentWorkBench enforces the rules; the skills only hold the
+advice.
 
 ## Extensibility
 
