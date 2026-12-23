@@ -69,8 +69,11 @@ again, if doing it twice does no harm.
 - `performance_start_trace` loads the page again, unless you pass `{"reload": false}`. Text typed there is
   lost, so say so first in a tab of theirs. It is a press like any other: one at a time.
 - Name the number and its cause: "The biggest picture appears after 6 seconds, because it is 4 MB."
-- `emulate {"networkConditions": "Slow 3G"}` or `{"cpuThrottlingRate": 4}` slows that one tab down. Call
-  `emulate {}` when you are done, or it stays slow until it is closed.
+- `emulate {"networkConditions": "Slow 3G"}` or `{"cpuThrottlingRate": 4}` slows that one tab down. Also
+  `Offline`, `Fast 3G`, `Slow 4G`, `Fast 4G`, and a rate from 1 to 20. Every answer then says "Slow mode is on".
+  Call `emulate {}` when you are done. When an answer says that slow mode has ended, numbers from then on are
+  at the page's own speed.
+- Slow mode does not reach frames of other sites, such as an embedded video or a card form.
 
 ## Scripts
 

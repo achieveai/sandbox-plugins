@@ -90,6 +90,9 @@ Some presses need the person's yes. AWB shows them a card, and your call waits u
   something. Often also a form's own button, Enter in a message box, and a bare "OK" or "Next" beside
   text you typed.
 - **What usually does not:** links to pages, menus, searching, filtering, filling fields.
+- **AWB knows these words in seven languages:** English, German, French, Spanish, Portuguese, Italian and Dutch.
+  In another language, or on a button that is only a picture, no card may come. When such a press could send,
+  buy, book or delete, ask the person in the chat first.
 - **A drag counts as a press.** A drop can move, send or delete something. Drag once, then read.
 - **Help them decide.** Before the call, say in one sentence what you will press and why. Fill in
   everything first: the card shows the fields.
