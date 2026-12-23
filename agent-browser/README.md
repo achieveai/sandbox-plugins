@@ -15,6 +15,8 @@ still hold every safety sentence.
   in words. Which browser a page opens in, a page the person moved, and what to do when it fails.
 - **browser-actions**: read, act and check with few calls. Forms, waiting, the card that asks the person,
   a no, and a press whose outcome nobody knows.
+- **browser-testing**: find out why a page fails: scripts, the requests a page sends, an app on localhost.
+  When the person is asked first, and what a yes does not allow.
 
 ## Where they load
 
