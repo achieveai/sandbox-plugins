@@ -17,6 +17,11 @@ On supported Outposts check EgressDescribe for the actual operation first.
 If local is selected, use the CLI's existing sign-in and skip the rest of
 this skill. Continue below only for an allowed managed route.
 
+For routed Git use **one plain Git command** as described in
+**sandbox-auth:egress-auth**. If a login probe is needed, check its own
+`GET` permission. Keep `?api-version=7.0` and other query parameters in the
+request only. Omit them from `EgressDescribe` and `egress.url`.
+
 ## Managed sign-in
 
 This skill is a **thin wrapper**: it only picks the right ADO probe URL and reports the result.
@@ -28,8 +33,8 @@ injection, and exit-code handling — is owned by the **`sandbox-auth:egress-aut
 
 Pick in this priority order, then hand the URL to `egress-auth`:
 
-a. **A specific target the user named** (a repo, PR list, work-item query, build) — probe THAT
-   URL, so you verify the exact permission they need. Example: PRs in `sample-project/_git/sample-repo` →
+a. **A specific target the user named** — choose a permitted read for that
+   resource. For example, to list PRs in `sample-project/_git/sample-repo` use
    `https://contoso.visualstudio.com/sample-project/_apis/git/repositories/sample-repo/pullrequests?api-version=7.0&searchCriteria.status=active`
 
 b. **Otherwise, if an org name is given** — probe the **project-list** endpoint (project-level,
@@ -54,12 +59,11 @@ c. **If no org** — probe the VSSPS profile (works for any signed-in user, no o
    with `PROBE_URL = <selected URL>` and `BUDGET = 300`. It runs the engine
    (`${CLAUDE_PLUGIN_ROOT}/scripts/sandbox-auth-fetch.py`), polls internally, and relays any
    `[HITL_REQUIRED]` prompt. **Do not write your own retry loop.**
-4. **Report** SUCCESS / FAILED / TIMEOUT per the `egress-auth` exit-code table. On SUCCESS the
-   user can call `dev.azure.com` and `*.visualstudio.com`; the token is cached for the session.
+4. **Report** SUCCESS / FAILED / TIMEOUT per the `egress-auth` exit-code table. A successful
+   probe covers only that request. Check the actual organization and action separately.
 
 ## Scope
 
 Azure DevOps default scope: `499b84ac-1321-427f-aa17-267ca6975798/.default` (set by the egress
 policy, not by this skill). The user needs an ADO account with access to the target organization.
-Everything else — never bypass the proxy, never call ADO before SUCCESS, one auth per session —
-is enforced by `sandbox-auth:egress-auth`.
+Follow the session’s proxy rules for each command.

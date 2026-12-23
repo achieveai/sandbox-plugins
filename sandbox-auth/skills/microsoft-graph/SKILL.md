@@ -29,8 +29,9 @@ exit codes) is owned by **`sandbox-auth:egress-auth`** — do not reimplement it
 2. Use **`sandbox-auth:egress-auth`** → its **"set up auth for a probe URL"** procedure with
    `PROBE_URL = https://graph.microsoft.com/v1.0/me` and `BUDGET = 300`. Relay any `[HITL_REQUIRED]`
    line verbatim; **do not write your own retry loop**.
-3. Report SUCCESS / FAILED / TIMEOUT per the egress-auth exit-code table. After SUCCESS the token is
-   cached for the session — don't re-auth per call.
+3. Report SUCCESS / FAILED / TIMEOUT per the egress-auth exit-code table.
+   A successful `GET /me` does not authorize other actions. When the shell offers
+   `egress`, check the probe and each real operation separately.
 
 ## Step 2 — pick the recipe (read the matching reference)
 

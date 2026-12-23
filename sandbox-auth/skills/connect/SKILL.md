@@ -44,11 +44,12 @@ skill. **Do not reimplement them here.**
    `[HITL_REQUIRED]` login prompt. **Do not write your own retry loop.**
 
 4. **Report** the SUCCESS / FAILED / TIMEOUT verdict exactly as the `egress-auth` exit-code table
-   defines. On SUCCESS, the user may make API calls to the host; the token is cached for the session.
+   defines. A successful probe only confirms that request. Check each target operation
+   separately and pass its own route when the shell offers `egress`.
 
 ## Rules (the rest are owned by `sandbox-auth:egress-auth`)
 
 - **Never call the target API before SUCCESS.** **Never bypass the proxy** or disable CA verification.
-- On **FAILED (denied)**, the service is not permitted by the egress policy — ask the user to add it
-  to the scenario's `egressPolicy.services` rather than retrying.
-- One auth per host per session — do not re-run before every request.
+- On **FAILED (denied)**, the service is not permitted by the egress policy — report the reason
+  and stop.
+- Keep using a valid cached login. Each operation still needs permission.
