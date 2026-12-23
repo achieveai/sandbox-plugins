@@ -44,6 +44,7 @@ You need not list the actions first. These are the others and their `toolArgumen
 | `browser_press_key` | `{"key": "Escape"}` |
 | `browser_wait_for` | `{"text": "Saved"}`, `{"textGone": "Loading"}` or `{"time": 5}` |
 | `browser_take_screenshot` | `{"type": "jpeg"}` |
+| `browser_drag` | `{"startTarget": "e12", "endTarget": "e30"}` (only where AWB has testing switched on) |
 
 ## Fewer calls
 
@@ -89,6 +90,7 @@ Some presses need the person's yes. AWB shows them a card, and your call waits u
   something. Often also a form's own button, Enter in a message box, and a bare "OK" or "Next" beside
   text you typed.
 - **What usually does not:** links to pages, menus, searching, filtering, filling fields.
+- **A drag counts as a press.** A drop can move, send or delete something. Drag once, then read.
 - **Help them decide.** Before the call, say in one sentence what you will press and why. Fill in
   everything first: the card shows the fields.
 - **One yes is one press.** A site's own "Are you sure?" brings up a second card.

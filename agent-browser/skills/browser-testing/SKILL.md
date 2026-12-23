@@ -1,6 +1,6 @@
 ---
 name: browser-testing
-description: "Use when you test or debug a website in the person's own browser in AgentWorkBench: run a script with browser_evaluate, find out why a button, a save or a page load failed, read the requests a page sends (list_network_requests, get_network_request), or test an app on localhost. Covers when AWB asks the person to allow testing, how to ask so that they can decide, what a yes does and does not allow, and what to do after needs_testing, testing_refused, testing_stopped, no_answer, page_changed, outcome_unknown or a script that never ends. For everyday reading, clicking and typing, use browser-actions."
+description: "Use when you test or debug a website in the person's own browser in AgentWorkBench: run a script with browser_evaluate, find out why a button, a save or a page load failed, read the requests a page sends (list_network_requests, get_network_request) or its console, measure why a page is slow, try it on a slow network, or test an app on localhost. Covers when AWB asks the person to allow testing, how to ask so that they can decide, what a yes does and does not allow, and what to do after needs_testing, testing_refused, testing_stopped, no_answer, page_changed, outcome_unknown or a script that never ends. For everyday reading, clicking and typing, use browser-actions."
 metadata:
   agent-browser-version: "1"
 ---
@@ -18,8 +18,10 @@ something else, follow the answer.
 | --- | --- | --- |
 | What the page says now | `browser_snapshot` | no |
 | How it looks | `browser_take_screenshot` | no |
+| What the page's own code complained about | `browser_console_messages {"level": "error"}` | no |
 | Why a click did nothing | the line after the click, then the request list | yes |
 | What the page sent, and what came back | `list_network_requests`, then `get_network_request` | yes |
+| Why the page is slow | `performance_start_trace` (toolkit `devtools`) | no |
 | Something only code can tell, such as a computed style or a store's state | `browser_evaluate` | yes |
 
 A script is the last choice. Never use one to press, type or send: `browser_click` and `browser_type`
@@ -34,6 +36,9 @@ act like a person, and AWB can ask before something is sent.
 - **A yes to testing is no yes to send, buy or delete.** After "Allow on this site" those presses no
   longer ask. So do them only when the person asked for that very thing.
 - A yes is for one site. Another site asks again.
+- **On localhost, and on a site they allowed by name, nothing asks first any more:** a press goes through at once,
+  and `browser_type` also fills password, card and code fields. Use test values, or what the person gave you
+  for this test. Never ask them for their own password.
 - What a request list or a script shows can hold private data. Look only for what you need, and never
   repeat passwords, tokens or names in the chat.
 
@@ -56,6 +61,14 @@ act like a person, and AWB can ask before something is sent.
 
 "Recording is on from now": what happened before is not in the list. Reload the page, then do the action
 again, if doing it twice does no harm.
+
+## Slow pages
+
+- `performance_start_trace` loads the page again, unless you pass `{"reload": false}`. Text typed there is
+  lost, so say so first in a tab of theirs. It is a press like any other: one at a time.
+- Name the number and its cause: "The biggest picture appears after 6 seconds, because it is 4 MB."
+- `emulate {"networkConditions": "Slow 3G"}` or `{"cpuThrottlingRate": 4}` slows that one tab down. Call
+  `emulate {}` when you are done, or it stays slow until it is closed.
 
 ## Scripts
 
