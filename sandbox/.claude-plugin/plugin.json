@@ -1,5 +1,5 @@
 {
   "name": "sandbox",
   "description": "Workspace-agent skills for sandboxed task execution: bootstrap workspace memory, use scripts for repeatable work, maintain task state, and understand sandbox auth/context boundaries. manage-projects sets up AgentWorkBench projects (workspaces) and project templates.",
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

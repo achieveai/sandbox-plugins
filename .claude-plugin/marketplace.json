@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Extensible Claude Code plugin marketplace for skills used in Sandbox",
-    "version": "1.0.2"
+    "version": "1.1.0"
   },
   "plugins": [
     {
@@ -46,7 +46,7 @@
       "name": "sandbox",
       "source": "./sandbox",
       "description": "Workspace-agent skills for sandboxed task execution: bootstrap Memory/ and scripts/, maintain task handoffs, use repeatable script helpers, and understand sandbox auth/context boundaries without bloating the chat-mode system prompt. manage-projects sets up AgentWorkBench projects (workspaces) and project templates for user groups through the chat's project tools.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "development",
       "tags": [
         "sandbox",
