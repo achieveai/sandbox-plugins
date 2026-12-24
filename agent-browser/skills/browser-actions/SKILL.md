@@ -56,7 +56,7 @@ You need not list the actions first. These are the others and their `toolArgumen
   the visible part. Take one only for how something looks, such as a chart.
 - **No scrolling.** An action brings its element into view by itself.
 - **Send together what belongs together.** Calls in one answer run in the order you wrote them: go to a page and read it.
-  Send a press alone when the next step depends on what it does. Only one press per answer goes through.
+  Send a press alone when the next step depends on what it does. In one tab only one press per answer goes through.
 - **Use a snapshot until the page changes.** Filling fields does not need a new one, unless the answer says that
   the page changed something.
 - **A page over 40,000 characters is cut.** Reading again gives the same part. Go to a narrower page: a search,
@@ -72,6 +72,7 @@ You need not list the actions first. These are the others and their `toolArgumen
   for word. Never guess one. Only when the answer says that it is no list that can be set: click it, read, and click
   the option.
 - **Leave out passwords, card numbers and codes:** the person types those in the tab. One such field stops the whole call.
+  Only test values on `localhost`, or on a site they allowed for testing, may go in.
 - A tick box such as "Subscribe" needs the person's yes. Leave it out too, and use `browser_click`.
 - What the person typed is theirs. Ask them to clear it, or leave it.
 
@@ -117,6 +118,9 @@ wrong. In a page inside the page you cannot act: ask the person to do that step.
 
 ## Find out why something fails
 
+These steps need testing switched on in AWB. Without it, `devtools` is refused: press once, read the page and the answer,
+and say that you cannot see the requests.
+
 1. **Before the first press, call `list_network_requests`** (toolkit `devtools`). Only what happens after that is recorded.
    On another site than `localhost` it can bring up a card, so say before it, in one sentence, what you look for: "I want
    to see why Save fails."
@@ -132,8 +136,9 @@ person asked for that very thing.
 
 - **From a site:** click the download once. The answer says where the file went. Open it before you speak about it.
 - **To a site:** `browser_file_upload {"paths": ["reports/march.pdf"], "reason": "..."}`, with names from the project's folder.
-  The person is asked first, so say before it, in one sentence, which file goes where. Then read the page: it must show
-  the file. Sending the form is a step of its own.
+  When a button asks for the file, click it first. A plain file field needs no click.
+  Except on `localhost` the person is asked first, so say before it, in one sentence, which file goes where. Then read
+  the page: it must show the file. Sending the form is a step of its own.
 
 ## Before you say "done"
 
