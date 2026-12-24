@@ -1,0 +1,5 @@
+{
+  "name": "agent-browser",
+  "description": "Skills for using the person's own browser well from an AgentWorkBench chat. browser-tabs covers reusing, opening and closing tabs, a tab the person gave with @, and which browser a page opens in. browser-actions covers reading, clicking and typing with few calls, forms, the card that asks the person first, a press whose outcome nobody knows, finding out why a button fails, and files to and from a site.",
+  "version": "0.1.0"
+}

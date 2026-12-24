@@ -58,6 +58,14 @@ AWB Mini App SDK (`/_awb/sdk.js`): labels so the user can point at parts of the 
 and details the agent reads (`ReadMiniAppContext`), and commands the agent runs
 (`RunMiniAppCommand`). Example app: `mini-apps/skills/mini-app-sdk/reference/deck-app.py`.
 
+### agent-browser (v0.1.0)
+
+Use the person's own browser well from an AgentWorkBench chat. The `browser-tabs` skill covers
+reusing, opening and closing tabs, a tab the person gave with `@`, and which browser a page opens
+in. The `browser-actions` skill covers reading, clicking and typing with few calls, the card that
+asks the person first, a press whose outcome nobody knows, and finding out why a button fails.
+AgentWorkBench enforces the rules; the skills only hold the advice.
+
 ## Extensibility
 
 **Sandbox is the expected runtime context for these plugins, not a naming taxonomy.** This
@@ -80,6 +88,7 @@ sandbox-plugins/
 ├── sandbox-auth/           # Egress-authentication plugin
 ├── azure-devops/           # CLI-native Azure DevOps plugin
 ├── mini-apps/              # AgentWorkBench Mini App SDK skill
+├── agent-browser/          # Using the person's own browser from an AgentWorkBench chat
 ├── scratchpad/             # Research and development notes
 └── README.md                # This file
 ```
