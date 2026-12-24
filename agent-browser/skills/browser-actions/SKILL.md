@@ -72,7 +72,7 @@ You need not list the actions first. These are the others and their `toolArgumen
   for word. Never guess one. Only when the answer says that it is no list that can be set: click it, read, and click
   the option.
 - **Leave out passwords, card numbers and codes:** the person types those in the tab. One such field stops the whole call.
-  Only test values on `localhost`, or on a site they allowed for testing, may go in.
+  With testing switched on, test values may go in on `localhost`, or on a site they allowed for testing.
 - A tick box such as "Subscribe" needs the person's yes. Leave it out too, and use `browser_click`.
 - What the person typed is theirs. Ask them to clear it, or leave it.
 
@@ -137,8 +137,8 @@ person asked for that very thing.
 - **From a site:** click the download once. The answer says where the file went. Open it before you speak about it.
 - **To a site:** `browser_file_upload {"paths": ["reports/march.pdf"], "reason": "..."}`, with names from the project's folder.
   When a button asks for the file, click it first. A plain file field needs no click.
-  Except on `localhost` the person is asked first, so say before it, in one sentence, which file goes where. Then read
-  the page: it must show the file. Sending the form is a step of its own.
+  The person is asked first (with testing switched on, not on `localhost`), so say before it, in one sentence, which file
+  goes where. Then read the page: it must show the file. Sending the form is a step of its own.
 
 ## Before you say "done"
 
