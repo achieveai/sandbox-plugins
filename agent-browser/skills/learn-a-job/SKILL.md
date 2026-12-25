@@ -44,9 +44,10 @@ own rules.
 
 - **`requests` says what a step does.** With only `GET` it looked something up. With `POST`, `PUT`, `PATCH` or `DELETE`
   it changed something. A step with `unseen` may have sent more than `requests` says: keep it.
-- **Clicks that only lead to a page need no work from you.** After the first run with the person, AWB opens that page
-  directly, when the last of those clicks has a `proof`: give it one. Write a `go` step yourself only where that does not
-  work. It is new, and so is the step after it.
+- **Clicks at the start that only lead to a page: give the last one a `proof`.** Once they did this version with you, AWB
+  can open that page directly. It does so only when none of the clicks asks, is new or has `unseen`, and when the page's
+  address has no gap and holds every blank used before it. So do not promise it.
+- **Elsewhere the clicks stay, or you write a `go` step.** It is new, and so is the step after it.
 - **A `*` in a `page`, or nothing after a `=`, is a piece that AWB left out,** because it may be a key. Keep the clicks
   that lead to such a page. The job cannot open it directly. Never guess the piece.
 

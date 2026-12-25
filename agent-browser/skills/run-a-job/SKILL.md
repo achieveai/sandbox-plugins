@@ -37,7 +37,8 @@ own rules.
 - **They said no:** they do not want this press. Ask what to change. Do not do the rest by hand.
 - **They said a step is wrong:** the job is wrong, not this run. Ask what it should be, and offer to change the job.
 - **Nobody knows whether a press went through:** press nothing yourself, and open no address behind it. When the run says
-  `waiting`, call `RunPlaybook` again: it looks, and asks them. After `stopped`, say so, and start no new run before they
+  `waiting`, tell them what is missing, and call `RunPlaybook` again once it is there: it looks where it can, and asks
+  them. After `stopped`, say so, and start no new run before they
   tell you what happened. A list that does not show it yet proves nothing.
 
 ## What to say at the end
