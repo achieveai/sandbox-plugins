@@ -31,7 +31,8 @@ own rules.
 ## Show, or do
 
 - **"How do I", "where is": show it.** "Do it", "change it": do it. A yes to "Shall I show you?" is not a yes to press.
-- **Several presses are several rings.** Ring the first thing, wait until they pressed it, read, ring the next one.
+- **Several presses are several rings.** Ring the first thing with `browser_highlight`, wait with
+  `browser_wait_for` for words that their press brings or takes away, read, ring the next one.
   Do not write the whole way as a list: the page may look different after each press. For a job that they taught you,
   `RunPlaybook` with `show_me` does all this.
 

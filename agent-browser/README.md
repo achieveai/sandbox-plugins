@@ -18,8 +18,8 @@ still hold every safety sentence.
   a no, and a press whose outcome nobody knows. Find out why a button or a save fails. Files to and from a site.
 - **side-panel**: work beside the person in the tab they look at. Show it on the page, read elsewhere, add to their
   text and leave theirs alone, answer on a mark's card.
-- **run-a-job**: run a job that the person taught. Start it by its name, do only the step it hands over, and never
-  press a second time what nobody confirmed.
+- **run-a-job**: run a job that the person taught. Start it by the id that comes with its `@` name, do only the
+  step it hands over, and never press a second time what nobody confirmed.
 - **learn-a-job**: turn what the person showed into a job. Ask when not to do it, keep its proofs, say what the saved
   version changed.
 

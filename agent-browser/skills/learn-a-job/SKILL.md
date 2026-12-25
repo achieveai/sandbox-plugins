@@ -16,12 +16,14 @@ own rules.
 
 - **Free:** the job's `name` and `explanation`, a blank's `ask`, and a step's `do`, `note`, `proof` and `within`.
 - **Makes a step new:** any change of its `kind`, `who`, `tab`, `role`, `name`, `near`, `page`, `value` or `enter`, and
-  another step before it. A new step is dashed, and asks at every run at least until they press "That is right" on it.
+  another step before it. Changing or removing a `when` that is there does it too, for the step it leads to. A new
+  step is dashed, and asks at every run at least until they press "That is right" on it.
 - **So never rename a blank.** Its name stands in those parts, and every step that uses it would be new. Write a
   better `ask` instead.
 - **Add beside, not between.** A step put between two others makes the second one new too.
 - **What changed on the site, let them show.** What they show counts as seen, what you write is new. When a run stops at
-  that step, they press "Show me the new way" in the side panel.
+  that step, they press "Show me the new way" in the side panel. It is not there while a newer version waits for their
+  approval, so do not save one first.
 - **Save once, with everything in it.** They have to approve each version, and do it once with you before it runs alone.
 
 ## Make it fit the next time
@@ -35,15 +37,18 @@ own rules.
 - **Write `when` as something that page shows,** in at most 40 letters: "the card says Expired". You read it there,
   after the step before, and choose.
 - **Give each step that changes something a `proof`:** words that come only after it, without this time's names or
-  numbers. A step without one goes on unchecked when the job runs alone. If you do not know the words, ask.
+  numbers. Without one, a step that asks makes them say at every run whether it happened, and a step that does not ask
+  goes on unchecked when the job runs alone. If you do not know the words, ask.
 
 ## Make it shorter
 
 - **`requests` says what a step does.** With only `GET` it looked something up. With `POST`, `PUT`, `PATCH` or `DELETE`
-  it changed something.
-- **Clicks that only lead to a page can become one step:** `{"kind": "go", "page": "https://library.example/members/{member}"}`.
-- **A `*` in a `page` is a piece that AWB left out,** because it may be a key. Keep the clicks that lead to such a page. The
-  job cannot open an address with a `*`. Never guess the piece.
+  it changed something. A step with `unseen` may have sent more than `requests` says: keep it.
+- **Clicks that only lead to a page need no work from you.** After the first run with the person, AWB opens that page
+  directly, when the last of those clicks has a `proof`: give it one. Write a `go` step yourself only where that does not
+  work. It is new, and so is the step after it.
+- **A `*` in a `page`, or nothing after a `=`, is a piece that AWB left out,** because it may be a key. Keep the clicks
+  that lead to such a page. The job cannot open it directly. Never guess the piece.
 
 ## Ask little, and say it plainly
 
