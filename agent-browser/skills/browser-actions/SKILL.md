@@ -74,7 +74,8 @@ You need not list the actions first. These are the others and their `toolArgumen
 - **Leave out passwords, card numbers and codes:** the person types those in the tab. One such field stops the whole call.
   With testing switched on, test values may go in on `localhost`, or on a site they allowed for testing.
 - A tick box such as "Subscribe" needs the person's yes. Leave it out too, and use `browser_click`.
-- What the person typed is theirs. Ask them to clear it, or leave it.
+- What the person typed is theirs, and typing never replaces it. In a box of several lines, click right behind their
+  last word and type: yours goes on after it. In a one-line field, ask them to clear it, or leave it.
 
 ## What has no ref: a drawing, a map, a canvas
 

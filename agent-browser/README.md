@@ -2,7 +2,8 @@
 
 Skills for using the person's own browser well from an AgentWorkBench (AWB) chat.
 
-AWB ships the tools (`OpenBrowserTab`, `RunBrowserTool`, `CloseBrowser`) and enforces the rules: when the
+AWB ships the tools (`OpenBrowserTab`, `RunBrowserTool`, `CloseBrowser`, and for taught jobs `ReadPlaybook`,
+`SavePlaybook` and `RunPlaybook`) and enforces the rules: when the
 person is asked, which sites are blocked, how many tabs a chat may have, which fields are never filled.
 These skills hold the advice on using the tools well, so it can improve without a new AWB.
 
@@ -15,6 +16,12 @@ still hold every safety sentence.
   in words. Which browser a page opens in, a page the person moved, and what to do when it fails.
 - **browser-actions**: read, act and check with few calls. Forms, waiting, the card that asks the person,
   a no, and a press whose outcome nobody knows. Find out why a button or a save fails. Files to and from a site.
+- **side-panel**: work beside the person in the tab they look at. Show it on the page, read elsewhere, add to their
+  text and leave theirs alone, answer on a mark's card.
+- **run-a-job**: run a job that the person taught. Start it by its name, do only the step it hands over, and never
+  press a second time what nobody confirmed.
+- **learn-a-job**: turn what the person showed into a job. Ask when not to do it, keep its proofs, say what the saved
+  version changed.
 
 ## Where they load
 
